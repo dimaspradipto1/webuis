@@ -234,24 +234,83 @@
                         </div>
                     </div>
 
-                    {{-- Galeri Foto Berita (Multiple Images) --}}
+                    {{-- Galeri Foto Berita & Checklist Tampil di Galeri --}}
                     <div class="mb-4 p-3 rounded bg-light border">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="gallery" class="form-label fw-semibold mb-0">
-                                <i class="bi bi-images me-1 text-success"></i> Galeri Foto Dokumentasi (Bisa Pilih Banyak Gambar)
-                            </label>
-                            <span class="badge bg-primary rounded-pill">Multi Upload</span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                            <div>
+                                <label class="form-label fw-semibold mb-0">
+                                    <i class="bi bi-images me-1 text-success"></i> Galeri Foto Dokumentasi & Sinkronisasi Galeri
+                                </label>
+                                <div class="small text-muted">Unggah multi-foto dokumentasi untuk artikel berita dan atur apakah berita ini ikut tampil di halaman Galeri.</div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Multi-Foto (Maks. 20)</span>
                         </div>
-                        <p class="small text-muted mb-2">Unggah foto-foto dokumentasi pendukung untuk berita ini (tekan Ctrl / Shift saat memilih file untuk memilih lebih dari 1 gambar sekaligus).</p>
-                        
+
+                        {{-- Checklist Tampilkan di Halaman Galeri --}}
+                        @php $showInGallery = (bool) old('show_in_gallery', false); @endphp
+                        <div class="p-3 bg-white rounded border mb-3">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       id="show_in_gallery"
+                                       name="show_in_gallery"
+                                       value="1"
+                                       onchange="toggleGallerySyncOptions()"
+                                       {{ $showInGallery ? 'checked' : '' }}>
+                                <label class="form-check-label fw-semibold text-dark" for="show_in_gallery">
+                                    Tampilkan berita ini di Halaman Galeri Dokumentasi
+                                </label>
+                            </div>
+                            <div class="form-text text-muted small mt-1">
+                                Jika <strong>tidak dicentang</strong>, foto di bawah hanya tampil di dalam halaman detail berita (tidak masuk ke halaman Galeri Dokumentasi).
+                            </div>
+
+                            {{-- Pengaturan Tambahan Saat Checklist Galeri Aktif --}}
+                            <div id="gallerySyncOptions" class="mt-3 pt-3 border-top {{ $showInGallery ? '' : 'd-none' }}">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-6">
+                                        <label for="gallery_category" class="form-label small fw-semibold mb-1">
+                                            Kategori Halaman Galeri
+                                        </label>
+                                        <select id="gallery_category"
+                                                name="gallery_category"
+                                                class="form-select form-select-sm @error('gallery_category') is-invalid @enderror">
+                                            <option value="" {{ old('gallery_category') == '' ? 'selected' : '' }}>Otomatis (mengikuti kategori berita)</option>
+                                            <option value="universitas" {{ old('gallery_category') == 'universitas' ? 'selected' : '' }}>Galeri Universitas</option>
+                                            <option value="humas" {{ old('gallery_category') == 'humas' ? 'selected' : '' }}>Galeri Humas</option>
+                                        </select>
+                                        @error('gallery_category')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="alert alert-success py-2 px-3 mb-0 small border-0">
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                            Cover album memakai <strong>Thumbnail Berita</strong> (atau foto pertama galeri). Semua foto akan otomatis tergabung dalam 1 album saat status <strong>Published</strong>.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Dropzone Multi-Foto --}}
+                        <div id="galleryDropzone"
+                             class="p-4 text-center bg-white rounded border border-2 border-dashed position-relative"
+                             style="border-style: dashed !important; border-color: #cbd5e1 !important; cursor: pointer; transition: all 0.2s ease;"
+                             onclick="document.getElementById('gallery').click()">
+                            <i class="bi bi-cloud-arrow-up text-success" style="font-size: 2rem;"></i>
+                            <div class="fw-semibold text-dark mt-1">Klik atau tarik (drag & drop) banyak foto ke sini</div>
+                            <div class="small text-muted">Bisa pilih berkali-kali untuk menambah foto. Otomatis dioptimalkan (JPG, PNG, WebP · Maks. 20 foto).</div>
+                        </div>
+
                         <input type="file"
                                id="gallery"
                                name="gallery[]"
-                               class="form-control @error('gallery') is-invalid @enderror @error('gallery.*') is-invalid @enderror"
+                               class="d-none @error('gallery') is-invalid @enderror @error('gallery.*') is-invalid @enderror"
                                multiple
                                accept="image/*"
-                               onchange="previewGallery(this)">
-                        <div class="form-text text-muted">Format: JPG, JPEG, PNG, WebP. Maks: 20 MB per gambar.</div>
+                               onchange="handleGalleryFiles(this.files)">
                         @error('gallery')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
@@ -263,9 +322,14 @@
                         <div id="galleryPreviewContainer" class="mt-3 d-none">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="small fw-semibold text-dark" id="galleryCountText">Foto Terpilih: 0</span>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearGallery()">
-                                    <i class="bi bi-trash"></i> Reset Pilihan
-                                </button>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-success" onclick="document.getElementById('gallery').click()">
+                                        <i class="bi bi-plus-lg"></i> Tambah Foto Lagi
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearGallery()">
+                                        <i class="bi bi-trash"></i> Hapus Semua
+                                    </button>
+                                </div>
                             </div>
                             <div id="galleryGrid" class="row g-2"></div>
                         </div>
@@ -316,42 +380,131 @@
         }
     }
 
-    function previewGallery(input) {
+    function toggleGallerySyncOptions() {
+        const checkbox = document.getElementById('show_in_gallery');
+        const options = document.getElementById('gallerySyncOptions');
+        if (!checkbox || !options) return;
+        options.classList.toggle('d-none', !checkbox.checked);
+    }
+
+    const galleryFilesStore = new DataTransfer();
+    const MAX_GALLERY_FILES = 20;
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function handleGalleryFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        let skippedLimit = false;
+        Array.from(fileList).forEach((file) => {
+            if (!file.type.startsWith('image/')) return;
+            if (galleryFilesStore.files.length >= MAX_GALLERY_FILES) {
+                skippedLimit = true;
+                return;
+            }
+            galleryFilesStore.items.add(file);
+        });
+
+        if (skippedLimit) {
+            alert(`Maksimal ${MAX_GALLERY_FILES} foto dalam sekali unggah.`);
+        }
+
+        syncGalleryInput();
+        renderGalleryPreview();
+    }
+
+    function removeGalleryFile(index) {
+        const updated = new DataTransfer();
+        Array.from(galleryFilesStore.files).forEach((file, i) => {
+            if (i !== index) updated.items.add(file);
+        });
+        galleryFilesStore.items.clear();
+        Array.from(updated.files).forEach((file) => galleryFilesStore.items.add(file));
+        syncGalleryInput();
+        renderGalleryPreview();
+    }
+
+    function syncGalleryInput() {
+        const input = document.getElementById('gallery');
+        if (input) input.files = galleryFilesStore.files;
+    }
+
+    function renderGalleryPreview() {
         const container = document.getElementById('galleryPreviewContainer');
         const grid = document.getElementById('galleryGrid');
         const countText = document.getElementById('galleryCountText');
         grid.innerHTML = '';
 
-        if (input.files && input.files.length > 0) {
-            countText.innerText = `Foto Terpilih: ${input.files.length} Gambar`;
-            container.classList.remove('d-none');
-
-            Array.from(input.files).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const col = document.createElement('div');
-                    col.className = 'col-6 col-md-4 col-lg-3';
-                    col.innerHTML = `
-                        <div class="card h-100 shadow-sm border p-1 position-relative">
-                            <img src="${e.target.result}" class="rounded w-100" style="height: 110px; object-fit: cover;">
-                            <span class="badge bg-dark position-absolute top-0 start-0 m-2 opacity-75">#${index + 1}</span>
-                            <div class="small text-truncate text-muted mt-1 px-1" style="font-size: 11px;">${file.name}</div>
-                        </div>
-                    `;
-                    grid.appendChild(col);
-                };
-                reader.readAsDataURL(file);
-            });
-        } else {
+        const files = Array.from(galleryFilesStore.files);
+        if (files.length === 0) {
             container.classList.add('d-none');
+            return;
         }
+
+        countText.innerText = `Foto Terpilih: ${files.length} / ${MAX_GALLERY_FILES} Gambar`;
+        container.classList.remove('d-none');
+
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                col.innerHTML = `
+                    <div class="card h-100 shadow-sm border p-1 position-relative">
+                        <img src="${e.target.result}" class="rounded w-100" style="height: 110px; object-fit: cover;">
+                        <span class="badge bg-dark position-absolute top-0 start-0 m-2 opacity-75">#${index + 1}</span>
+                        <button type="button"
+                                class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 p-0 d-flex align-items-center justify-content-center rounded-circle"
+                                style="width: 24px; height: 24px;"
+                                title="Hapus foto ini"
+                                onclick="removeGalleryFile(${index})">
+                            <i class="bi bi-x" style="font-size: 14px;"></i>
+                        </button>
+                        <div class="d-flex justify-content-between align-items-center gap-1 mt-1 px-1" style="font-size: 11px;">
+                            <span class="text-truncate text-muted">${file.name}</span>
+                            <span class="text-secondary text-nowrap">${formatFileSize(file.size)}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            };
+            reader.readAsDataURL(file);
+        });
     }
 
     function clearGallery() {
-        const input = document.getElementById('gallery');
-        input.value = '';
-        document.getElementById('galleryPreviewContainer').classList.add('d-none');
-        document.getElementById('galleryGrid').innerHTML = '';
+        galleryFilesStore.items.clear();
+        syncGalleryInput();
+        renderGalleryPreview();
     }
+
+    (function initGalleryDropzone() {
+        const dz = document.getElementById('galleryDropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+            dz.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dz.style.borderColor = '#046B26';
+                dz.style.backgroundColor = '#f0fdf4';
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dz.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dz.style.borderColor = '#cbd5e1';
+                dz.style.backgroundColor = '#ffffff';
+            });
+        });
+        dz.addEventListener('drop', (e) => {
+            if (e.dataTransfer && e.dataTransfer.files) {
+                handleGalleryFiles(e.dataTransfer.files);
+            }
+        });
+    })();
 </script>
 @endpush

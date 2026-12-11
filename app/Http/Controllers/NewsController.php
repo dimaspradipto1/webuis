@@ -43,7 +43,7 @@ class NewsController extends Controller
 
         $galleryPaths = [];
         if ($request->hasFile('gallery')) {
-            $galleryPaths = $this->fileUploadService->uploadMultiple($request->file('gallery'), 'news/gallery');
+            $galleryPaths = $this->fileUploadService->uploadMultipleOptimized($request->file('gallery'), 'news/gallery');
         }
 
         $publishedAt = $request->filled('published_at')
@@ -61,6 +61,8 @@ class NewsController extends Controller
             'status' => $request->status,
             'category' => $request->category,
             'is_featured' => $request->boolean('is_featured'),
+            'show_in_gallery' => $request->boolean('show_in_gallery'),
+            'gallery_category' => $request->input('gallery_category') ?: null,
             'published_at' => $publishedAt,
             'created_at' => $publishedAt,
         ]);
@@ -103,9 +105,9 @@ class NewsController extends Controller
             ));
         }
 
-        // Tambah gambar galeri baru jika diunggah
+        // Tambah gambar galeri baru jika diunggah (otomatis resize & kompresi)
         if ($request->hasFile('gallery')) {
-            $newGallery = $this->fileUploadService->uploadMultiple($request->file('gallery'), 'news/gallery');
+            $newGallery = $this->fileUploadService->uploadMultipleOptimized($request->file('gallery'), 'news/gallery');
             $currentGallery = array_merge($currentGallery, $newGallery);
         }
 
@@ -123,6 +125,8 @@ class NewsController extends Controller
             'status' => $request->status,
             'category' => $request->category,
             'is_featured' => $request->boolean('is_featured'),
+            'show_in_gallery' => $request->boolean('show_in_gallery'),
+            'gallery_category' => $request->input('gallery_category') ?: null,
             'published_at' => $publishedAt,
             'created_at' => $publishedAt,
         ]);

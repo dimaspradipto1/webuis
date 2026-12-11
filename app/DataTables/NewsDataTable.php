@@ -54,11 +54,16 @@ class NewsDataTable extends DataTable
                 return $date ? '<span class="small text-nowrap"><i class="bi bi-clock me-1 text-muted"></i>'.$date->format('d/m/Y H:i').'</span>' : '-';
             })
             ->addColumn('status', function ($news) {
-                if ($news->status === 'published') {
-                    return '<span class="badge bg-success">Published</span>';
+                $badge = $news->status === 'published'
+                    ? '<span class="badge bg-success">Published</span>'
+                    : '<span class="badge bg-secondary">Draft</span>';
+
+                if ($news->show_in_gallery) {
+                    $photoCount = (is_array($news->gallery) ? count($news->gallery) : 0) + (! empty($news->thumbnail) ? 1 : 0);
+                    $badge .= '<div class="mt-1"><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size: 11px;" title="Tampil di Halaman Galeri Dokumentasi"><i class="bi bi-images me-1"></i>Galeri ('.$photoCount.')</span></div>';
                 }
 
-                return '<span class="badge bg-secondary">Draft</span>';
+                return $badge;
             })
             ->addColumn('action', function ($news) {
                 $btn = '<div class="d-flex justify-content-center align-items-center" style="gap:5px">';
@@ -102,7 +107,7 @@ class NewsDataTable extends DataTable
     {
         $query = $model->newQuery()
             ->with('user')
-            ->select(['id', 'user_id', 'thumbnail', 'gallery', 'title', 'category', 'status', 'published_at', 'created_at']);
+            ->select(['id', 'user_id', 'thumbnail', 'gallery', 'title', 'category', 'status', 'show_in_gallery', 'published_at', 'created_at']);
 
         // Jika role penulis (dan bukan admin), hanya tampilkan berita miliknya sendiri. Admin menampilkan semua.
         if (Auth::check() && Auth::user()->hasExactRole('penulis') && ! Auth::user()->isAdmin()) {

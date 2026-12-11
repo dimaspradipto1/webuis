@@ -25,12 +25,15 @@ class News extends Model
         'status',
         'category',
         'is_featured',
+        'show_in_gallery',
+        'gallery_category',
         'published_at',
         'created_at',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
+        'show_in_gallery' => 'boolean',
         'gallery' => 'array',
         'published_at' => 'datetime',
     ];
@@ -69,7 +72,8 @@ class News extends Model
     }
 
     /**
-     * Otomatis sinkronisasi gambar/galeri berita ke tabel Galeri Dokumentasi
+     * Sinkronisasi gambar/galeri berita ke tabel Galeri Dokumentasi
+     * hanya jika checklist `show_in_gallery` aktif, berita published, dan memiliki minimal 1 foto.
      */
     public function syncToGallery(): void
     {
@@ -85,9 +89,12 @@ class News extends Model
             }
         }
 
-        // Sinkronkan jika berita memiliki foto dan berstatus published
-        if (! empty($allPhotos) && $this->status === 'published') {
-            $katHumas = str_contains(strtolower($this->category ?? ''), 'humas');
+        // Sinkronkan hanya jika dicentang tampil di galeri, memiliki foto, dan berstatus published
+        if ($this->show_in_gallery && ! empty($allPhotos) && $this->status === 'published') {
+            $kategoriGaleri = in_array($this->gallery_category, ['universitas', 'humas'], true)
+                ? $this->gallery_category
+                : (str_contains(strtolower($this->category ?? ''), 'humas') ? 'humas' : 'universitas');
+
             $mainUrl = $this->thumbnail ?: ($allPhotos[0] ?? null);
 
             Gallery::updateOrCreate(
@@ -95,7 +102,7 @@ class News extends Model
                 [
                     'judul' => $this->title,
                     'slug' => $this->slug,
-                    'kategori' => $katHumas ? 'humas' : 'universitas',
+                    'kategori' => $kategoriGaleri,
                     'kategori_berita' => $this->category,
                     'deskripsi' => $this->description ?: Str::limit(strip_tags($this->content ?? ''), 150),
                     'url' => $mainUrl,

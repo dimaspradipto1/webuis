@@ -89,6 +89,30 @@ class FileUploadService
     }
 
     /**
+     * Upload and optimize multiple gallery images (resize to maxWidth & compress)
+     * so multi-photo uploads stay fast and lightweight on shared hosting / cPanel.
+     *
+     * @param  array<UploadedFile>  $files
+     * @return array<string>
+     */
+    public function uploadMultipleOptimized(
+        array $files,
+        string $directory,
+        int $maxWidth = 1600,
+        int $quality = 82,
+        string $disk = 'public'
+    ): array {
+        $paths = [];
+        foreach ($files as $file) {
+            if ($file instanceof UploadedFile) {
+                $paths[] = $this->uploadThumbnail($file, $directory, $maxWidth, $quality, $disk);
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
      * Safely delete a file if it exists.
      */
     public function delete(?string $path, string $disk = 'public'): bool
