@@ -1207,7 +1207,7 @@
               @foreach($prestasis as $index => $prestasi)
                 @php
                   $prestasiTitle = $prestasi->title ?? $prestasi->judul_prestasi ?? 'Prestasi Mahasiswa';
-                  $prestasiThumb = $prestasi->thumbnail ?? $prestasi->foto ?? null;
+                  $prestasiThumbUrl = $prestasi->resolved_thumbnail_url ?? (!empty($prestasi->foto) ? asset('storage/' . ltrim($prestasi->foto, '/')) : null);
                   $prestasiDesc  = $prestasi->description ?? $prestasi->content ?? $prestasi->deskripsi ?? '';
                   $prestasiDate  = ($prestasi->published_at ?? $prestasi->created_at)?->format('d M Y');
                   $prestasiUrl   = route('homepage.prestasi.detail', $prestasi->slug ?? $prestasi->id);
@@ -1215,11 +1215,20 @@
                 <div class="prestasi-motion-item">
                   <div class="prestasi-card">
                     <div class="prestasi-img-wrap">
-                      @if(!empty($prestasiThumb))
-                        <img src="{{ asset('storage/' . $prestasiThumb) }}" alt="{{ $prestasiTitle }}" class="prestasi-img" loading="lazy">
+                      @if(!empty($prestasiThumbUrl))
+                        <img src="{{ $prestasiThumbUrl }}"
+                             alt="{{ $prestasiTitle }}"
+                             class="prestasi-img"
+                             draggable="false"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none'); this.nextElementSibling.classList.add('d-flex');">
+                        <div class="d-none align-items-center justify-content-center h-100 flex-column gap-2" style="background: linear-gradient(135deg, #064e1f 0%, #046B26 100%); color: rgba(255,255,255,0.75);">
+                          <i class="bi bi-trophy-fill text-warning" style="font-size: 40px;"></i>
+                          <span class="small fw-semibold px-3 text-center" style="font-size: 11.5px; opacity: 0.9;">Prestasi Mahasiswa UIS</span>
+                        </div>
                       @else
-                        <div class="d-flex align-items-center justify-content-center h-100 flex-column gap-2" style="background: #e2e8f0; color: #64748b;">
-                          <i class="bi bi-image" style="font-size: 44px;"></i>
+                        <div class="d-flex align-items-center justify-content-center h-100 flex-column gap-2" style="background: linear-gradient(135deg, #064e1f 0%, #046B26 100%); color: rgba(255,255,255,0.75);">
+                          <i class="bi bi-trophy-fill text-warning" style="font-size: 40px;"></i>
+                          <span class="small fw-semibold px-3 text-center" style="font-size: 11.5px; opacity: 0.9;">Prestasi Mahasiswa UIS</span>
                         </div>
                       @endif
                       <span class="prestasi-tingkat-badge badge bg-success text-white">
@@ -1236,7 +1245,7 @@
                         @endif
 
                         <h4 class="fw-bold mb-2 text-dark" style="font-size: 16.5px; line-height: 1.45;">
-                          <a href="{{ $prestasiUrl }}" class="text-dark text-decoration-none">
+                          <a href="{{ $prestasiUrl }}" class="text-dark text-decoration-none" draggable="false">
                             {{ $prestasiTitle }}
                           </a>
                         </h4>
@@ -1249,7 +1258,7 @@
                       </div>
 
                       <div class="pt-3 border-top mt-3">
-                        <a href="{{ $prestasiUrl }}" class="fw-bold text-decoration-none d-flex align-items-center justify-content-between" style="color: var(--uis-purple); font-size: 13px;">
+                        <a href="{{ $prestasiUrl }}" class="fw-bold text-decoration-none d-flex align-items-center justify-content-between" style="color: var(--uis-purple); font-size: 13px;" draggable="false">
                           <span>Lihat Selengkapnya</span>
                           <i class="bi bi-arrow-right"></i>
                         </a>
@@ -2609,28 +2618,35 @@
           if (!isDragging) targetSpeed = baseSpeed;
         });
 
-        // Interaksi Drag / Geser Halus (Touch & Mouse)
+        // Interaksi Drag / Geser Halus (Touch & Mouse) tanpa memblokir klik tautan
+        let activePointerId = null;
+
         prestasiViewport.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           isDragging = true;
           hasMovedSignificantly = false;
+          activePointerId = e.pointerId;
           dragStartX = e.clientX;
           dragStartPos = scrollPos;
           lastDragX = e.clientX;
           dragVel = 0;
-          try {
-            prestasiViewport.setPointerCapture(e.pointerId);
-          } catch (err) {}
         });
 
         prestasiViewport.addEventListener('pointermove', (e) => {
           if (!isDragging) return;
-          const delta = e.clientX - lastDragX;
-          if (Math.abs(e.clientX - dragStartX) > 6) {
+          const totalDeltaX = e.clientX - dragStartX;
+          if (!hasMovedSignificantly && Math.abs(totalDeltaX) > 8) {
             hasMovedSignificantly = true;
+            try {
+              prestasiViewport.setPointerCapture(activePointerId);
+            } catch (err) {}
           }
+          if (!hasMovedSignificantly) return;
+
+          const delta = e.clientX - lastDragX;
           dragVel = -delta * 0.7;
           lastDragX = e.clientX;
-          scrollPos = dragStartPos - (e.clientX - dragStartX);
+          scrollPos = dragStartPos - totalDeltaX;
         });
 
         function endPrestasiDrag(e) {
@@ -2638,16 +2654,21 @@
           isDragging = false;
           targetSpeed = baseSpeed;
           try {
-            if (e && e.pointerId && prestasiViewport.hasPointerCapture(e.pointerId)) {
-              prestasiViewport.releasePointerCapture(e.pointerId);
+            const pid = (e && e.pointerId != null) ? e.pointerId : activePointerId;
+            if (pid != null && prestasiViewport.hasPointerCapture(pid)) {
+              prestasiViewport.releasePointerCapture(pid);
             }
           } catch (err) {}
+          activePointerId = null;
+          if (hasMovedSignificantly) {
+            setTimeout(() => { hasMovedSignificantly = false; }, 50);
+          }
         }
 
         prestasiViewport.addEventListener('pointerup', endPrestasiDrag);
         prestasiViewport.addEventListener('pointercancel', endPrestasiDrag);
 
-        // Cegah klik tautan bila pengguna sedang melakukan drag / geser
+        // Cegah klik tautan hanya jika pengguna benar-benar melakukan drag / geser
         prestasiTrack.addEventListener('click', (e) => {
           if (hasMovedSignificantly) {
             e.preventDefault();

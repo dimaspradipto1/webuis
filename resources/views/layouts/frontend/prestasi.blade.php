@@ -49,18 +49,26 @@
         @foreach($prestasiList as $prestasi)
           @php
             $prestasiTitle = $prestasi->title ?? $prestasi->judul_prestasi ?? 'Prestasi Mahasiswa';
-            $prestasiThumb = $prestasi->thumbnail ?? $prestasi->foto ?? null;
+            $prestasiThumbUrl = $prestasi->resolved_thumbnail_url ?? (!empty($prestasi->foto) ? asset('storage/' . ltrim($prestasi->foto, '/')) : null);
             $prestasiDesc  = $prestasi->description ?? $prestasi->content ?? $prestasi->deskripsi ?? '';
             $prestasiDate  = ($prestasi->published_at ?? $prestasi->created_at)?->format('d M Y');
           @endphp
           <div class="col-md-6 col-lg-4" data-aos="fade-up">
             <div class="prestasi-card-portal">
               <div class="prestasi-thumb-wrap">
-                @if(!empty($prestasiThumb))
-                  <img src="{{ asset('storage/' . $prestasiThumb) }}" alt="{{ $prestasiTitle }}" class="prestasi-thumb">
+                @if(!empty($prestasiThumbUrl))
+                  <img src="{{ $prestasiThumbUrl }}"
+                       alt="{{ $prestasiTitle }}"
+                       class="prestasi-thumb"
+                       onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none'); this.nextElementSibling.classList.add('d-flex');">
+                  <div class="d-none align-items-center justify-content-center h-100 flex-column gap-2" style="background: linear-gradient(135deg, #064e1f 0%, #046B26 100%); color: rgba(255,255,255,0.75);">
+                    <i class="bi bi-trophy-fill text-warning" style="font-size: 40px;"></i>
+                    <span class="small fw-semibold px-3 text-center" style="font-size: 11.5px; opacity: 0.9;">Prestasi Mahasiswa UIS</span>
+                  </div>
                 @else
-                  <div class="d-flex align-items-center justify-content-center h-100 flex-column gap-2" style="background: #e2e8f0; color: #64748b;">
-                    <i class="bi bi-image" style="font-size: 44px;"></i>
+                  <div class="d-flex align-items-center justify-content-center h-100 flex-column gap-2" style="background: linear-gradient(135deg, #064e1f 0%, #046B26 100%); color: rgba(255,255,255,0.75);">
+                    <i class="bi bi-trophy-fill text-warning" style="font-size: 40px;"></i>
+                    <span class="small fw-semibold px-3 text-center" style="font-size: 11.5px; opacity: 0.9;">Prestasi Mahasiswa UIS</span>
                   </div>
                 @endif
                 <span class="prestasi-tingkat-badge badge bg-success text-white">

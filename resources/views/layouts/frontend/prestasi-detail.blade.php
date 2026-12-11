@@ -2,7 +2,7 @@
 
 @php
   $prestasiTitle = $prestasi->title ?? $prestasi->judul_prestasi ?? 'Prestasi Mahasiswa';
-  $prestasiThumb = $prestasi->thumbnail ?? $prestasi->foto ?? null;
+  $prestasiThumbUrl = $prestasi->resolved_thumbnail_url ?? (!empty($prestasi->foto) ? asset('storage/' . ltrim($prestasi->foto, '/')) : null);
   $prestasiDesc  = $prestasi->content ?? $prestasi->description ?? $prestasi->deskripsi ?? '';
   $prestasiDate  = ($prestasi->published_at ?? $prestasi->created_at)?->format('d F Y, H:i') . ' WIB';
   $prestasiAuthor = $prestasi->user?->name ?? 'Admin UIS';
@@ -43,9 +43,9 @@
       <div class="col-lg-8" data-aos="fade-up">
         
         <!-- Foto / Dokumentasi Prestasi -->
-        @if(!empty($prestasiThumb))
+        @if(!empty($prestasiThumbUrl))
           <div class="mb-4 text-center">
-            <img src="{{ asset('storage/' . $prestasiThumb) }}" alt="{{ $prestasiTitle }}" class="prestasi-img-main img-fluid rounded-4 shadow-sm">
+            <img src="{{ $prestasiThumbUrl }}" alt="{{ $prestasiTitle }}" class="prestasi-img-main img-fluid rounded-4 shadow-sm" onerror="this.closest('div').style.display='none'">
           </div>
         @endif
 
@@ -142,11 +142,11 @@
               @foreach($otherPrestasis as $other)
                 @php
                   $otherTitle = $other->title ?? $other->judul_prestasi ?? 'Prestasi Mahasiswa';
-                  $otherThumb = $other->thumbnail ?? $other->foto ?? null;
+                  $otherThumbUrl = $other->resolved_thumbnail_url ?? (!empty($other->foto) ? asset('storage/' . ltrim($other->foto, '/')) : null);
                 @endphp
                 <a href="{{ route('homepage.prestasi.detail', $other->slug ?? $other->id) }}" class="other-prestasi-item">
-                  @if(!empty($otherThumb))
-                    <img src="{{ asset('storage/' . $otherThumb) }}" alt="{{ $otherTitle }}" class="other-prestasi-img">
+                  @if(!empty($otherThumbUrl))
+                    <img src="{{ $otherThumbUrl }}" alt="{{ $otherTitle }}" class="other-prestasi-img" onerror="this.style.display='none'">
                   @else
                     <div class="other-prestasi-img d-flex align-items-center justify-content-center" style="background: #e2e8f0; color: #64748b;">
                       <i class="bi bi-image"></i>

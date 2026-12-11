@@ -6,6 +6,7 @@ use App\Models\Concerns\HasVirtualSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class News extends Model
@@ -69,6 +70,58 @@ class News extends Model
     public function galleryRecord(): HasOne
     {
         return $this->hasOne(Gallery::class, 'news_id');
+    }
+
+    /**
+     * Resolve URL thumbnail berita secara aman (mendukung path storage, URL eksternal,
+     * fallback ke foto pertama galeri, hingga fallback ke gambar pertama di dalam konten).
+     */
+    public function getResolvedThumbnailUrlAttribute(): ?string
+    {
+        $candidates = [];
+
+        if (! empty($this->thumbnail)) {
+            $candidates[] = trim((string) $this->thumbnail);
+        }
+
+        if (is_array($this->gallery)) {
+            foreach ($this->gallery as $img) {
+                if (! empty($img)) {
+                    $candidates[] = trim((string) $img);
+                }
+            }
+        }
+
+        $fallbackLocalUrl = null;
+
+        foreach ($candidates as $rawPath) {
+            if (preg_match('/^https?:\/\//i', $rawPath)) {
+                return $rawPath;
+            }
+
+            $cleanPath = ltrim($rawPath, '/');
+            if (str_starts_with($cleanPath, 'storage/')) {
+                $cleanPath = substr($cleanPath, strlen('storage/'));
+            }
+
+            if (Storage::disk('public')->exists($cleanPath) || file_exists(public_path('storage/' . $cleanPath))) {
+                return asset('storage/' . $cleanPath);
+            }
+
+            if ($fallbackLocalUrl === null) {
+                $fallbackLocalUrl = asset('storage/' . $cleanPath);
+            }
+        }
+
+        // Fallback: ambil gambar pertama dari konten HTML jika thumbnail & galeri tidak tersedia di disk
+        if (! empty($this->content) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->content, $match)) {
+            $src = trim($match[1]);
+            if ($src !== '') {
+                return $src;
+            }
+        }
+
+        return $fallbackLocalUrl;
     }
 
     /**
