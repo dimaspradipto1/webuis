@@ -66,44 +66,179 @@
     justify-content: center;
     font-size: 18px;
   }
-  .prodi-main-photo-wrap {
-    border-radius: 16px;
+  /* Full-Width Thumbnail Card */
+  .prodi-thumbnail-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e4ede7;
     overflow: hidden;
-    background: #0b2e19;
-    max-height: 480px;
+    box-shadow: 0 10px 30px rgba(8, 46, 22, 0.06);
+    margin-bottom: 24px;
     position: relative;
-    box-shadow: 0 4px 18px rgba(11, 46, 25, 0.08);
   }
-  .prodi-main-photo-wrap img {
+  .prodi-thumbnail-wrap {
     width: 100%;
-    max-height: 460px;
-    height: auto;
-    min-height: 220px;
-    object-fit: cover;
-    display: block;
-  }
-  .prodi-thumb-btn {
-    border: 2px solid transparent;
-    border-radius: 10px;
+    position: relative;
+    background: #f1f5f9;
+    cursor: zoom-in;
     overflow: hidden;
+  }
+  .prodi-thumbnail-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .prodi-thumbnail-wrap:hover img {
+    transform: scale(1.015);
+  }
+  .prodi-zoom-badge {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    transition: background-color 0.2s ease;
+  }
+  .prodi-thumbnail-wrap:hover .prodi-zoom-badge,
+  .prodi-gallery-item:hover .prodi-zoom-badge {
+    background: rgba(4, 107, 38, 0.92);
+  }
+
+  /* Separate Gallery Card & Zoomable Grid */
+  .prodi-gallery-item {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e4ede7;
+    background: #f1f5f9;
+    aspect-ratio: 4 / 3;
+    cursor: zoom-in;
+    display: block;
+    width: 100%;
     padding: 0;
-    width: 82px;
-    height: 60px;
-    cursor: pointer;
-    opacity: 0.65;
-    transition: all 0.2s ease;
-    background: #000;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
-  .prodi-thumb-btn.active,
-  .prodi-thumb-btn:hover {
+  .prodi-gallery-item:hover {
+    transform: translateY(-3px);
     border-color: #0b5d2a;
-    opacity: 1;
-    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(8, 46, 22, 0.12);
   }
-  .prodi-thumb-btn img {
+  .prodi-gallery-item img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .prodi-gallery-item:hover img {
+    transform: scale(1.05);
+  }
+  .prodi-gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 43, 22, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    color: #ffffff;
+    font-size: 24px;
+  }
+  .prodi-gallery-item:hover .prodi-gallery-overlay {
+    opacity: 1;
+  }
+
+  /* Lightbox Zoom Modal */
+  .prodi-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 18, 14, 0.92);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .prodi-lightbox.is-open {
+    display: flex;
+  }
+  .prodi-lightbox-stage {
+    position: relative;
+    max-width: 92vw;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .prodi-lightbox-img {
+    max-width: 90vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    transition: transform 0.25s ease;
+    cursor: zoom-in;
+  }
+  .prodi-lightbox-img.is-zoomed {
+    transform: scale(1.45);
+    cursor: zoom-out;
+  }
+  .prodi-lightbox-caption {
+    margin-top: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .prodi-lightbox-btn {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.65);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10001;
+  }
+  .prodi-lightbox-btn:hover {
+    background: #046B26;
+    border-color: #fed802;
+    color: #fed802;
+  }
+  .prodi-lightbox-close {
+    top: 20px;
+    right: 22px;
+  }
+  .prodi-lightbox-prev {
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .prodi-lightbox-next {
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
   }
   .prodi-career-item {
     display: flex;
@@ -151,7 +286,15 @@
 
 @section('content')
 @php
-  $photos = $prodi->all_photo_urls;
+  $thumbnailUrl = $prodi->thumbnail_url;
+  $galleryUrls = $prodi->gallery_photo_urls;
+  $zoomItems = [];
+  if (!empty($thumbnailUrl)) {
+      $zoomItems[] = ['url' => $thumbnailUrl, 'caption' => $prodi->nama . ' — Thumbnail Utama'];
+  }
+  foreach ($galleryUrls as $gIdx => $gUrl) {
+      $zoomItems[] = ['url' => $gUrl, 'caption' => $prodi->nama . ' — Galeri Foto #' . ($gIdx + 1)];
+  }
   $misiItems = $prodi->misi_list;
   $prospekItems = $prodi->prospek_list;
   $pmbUrl = $pmbSetting->tombol_link_1 ?? 'https://pmb.uis.ac.id';
@@ -214,23 +357,17 @@
       {{-- LEFT / MAIN COLUMN --}}
       <div class="col-lg-8">
 
-        {{-- Photo Gallery (if photos exist) --}}
-        @if(count($photos) > 0)
-          <div class="prodi-detail-card p-3">
-            <div class="prodi-main-photo-wrap">
-              <img src="{{ $photos[0] }}" alt="{{ $prodi->nama }}" id="prodiMainImage">
+        {{-- CARD 1: THUMBNAIL UTAMA FULL-WIDTH (BISA DI-ZOOM) --}}
+        @if(!empty($thumbnailUrl))
+          <div class="prodi-thumbnail-card" id="prodiThumbnailCard">
+            <div class="prodi-thumbnail-wrap" onclick="openProdiLightbox(0)" role="button" tabindex="0" aria-label="Perbesar gambar {{ $prodi->nama }}">
+              <img src="{{ $thumbnailUrl }}"
+                   alt="{{ $prodi->nama }}"
+                   onerror="document.getElementById('prodiThumbnailCard').style.display='none';">
+              <span class="prodi-zoom-badge">
+                <i class="bi bi-zoom-in"></i> Perbesar Gambar
+              </span>
             </div>
-            @if(count($photos) > 1)
-              <div class="d-flex flex-wrap gap-2 mt-3 px-1">
-                @foreach($photos as $idx => $photoUrl)
-                  <button type="button"
-                          class="prodi-thumb-btn {{ $idx === 0 ? 'active' : '' }}"
-                          onclick="switchProdiPhoto('{{ $photoUrl }}', this)">
-                    <img src="{{ $photoUrl }}" alt="Foto {{ $idx + 1 }}">
-                  </button>
-                @endforeach
-              </div>
-            @endif
           </div>
         @endif
 
@@ -242,6 +379,41 @@
           </div>
           <div class="text-secondary" style="font-size: 15.5px; line-height: 1.85; text-align: justify; white-space: pre-line;">{{ $prodi->deskripsi ?: $prodi->deskripsi_singkat }}</div>
         </div>
+
+        {{-- CARD TERPISAH: GALERI FOTO PROGRAM STUDI (BISA DI-ZOOM) --}}
+        @if(count($galleryUrls) > 0)
+          <div class="prodi-detail-card" id="prodiGalleryCard">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div class="prodi-section-heading mb-0">
+                <i class="bi bi-images"></i>
+                <span>Galeri {{ $prodi->nama }}</span>
+              </div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-semibold">
+                {{ count($galleryUrls) }} Foto · Klik untuk Zoom
+              </span>
+            </div>
+
+            <div class="row g-3" id="prodiGalleryGrid">
+              @php $galleryOffset = !empty($thumbnailUrl) ? 1 : 0; @endphp
+              @foreach($galleryUrls as $idx => $photoUrl)
+                <div class="col-6 col-md-4 prodi-gallery-col">
+                  <button type="button"
+                          class="prodi-gallery-item"
+                          onclick="openProdiLightbox({{ $galleryOffset + $idx }})"
+                          aria-label="Perbesar Foto {{ $idx + 1 }}">
+                    <img src="{{ $photoUrl }}"
+                         alt="Galeri {{ $prodi->nama }} {{ $idx + 1 }}"
+                         loading="lazy"
+                         onerror="this.closest('.prodi-gallery-col').remove(); checkProdiGalleryEmpty();">
+                    <span class="prodi-gallery-overlay">
+                      <i class="bi bi-zoom-in"></i>
+                    </span>
+                  </button>
+                </div>
+              @endforeach
+            </div>
+          </div>
+        @endif
 
         {{-- Visi & Misi Program Studi --}}
         @if(!empty($prodi->visi) || count($misiItems) > 0)
@@ -397,20 +569,100 @@
     </div>
   </div>
 </section>
+{{-- LIGHTBOX MODAL ZOOM GAMBAR --}}
+@if(count($zoomItems) > 0)
+<div class="prodi-lightbox" id="prodiLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau Gambar" onclick="handleProdiLightboxBackdrop(event)">
+  <button type="button" class="prodi-lightbox-btn prodi-lightbox-close" onclick="closeProdiLightbox()" aria-label="Tutup">
+    <i class="bi bi-x-lg"></i>
+  </button>
+  @if(count($zoomItems) > 1)
+    <button type="button" class="prodi-lightbox-btn prodi-lightbox-prev" onclick="navigateProdiLightbox(-1)" aria-label="Gambar Sebelumnya">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <button type="button" class="prodi-lightbox-btn prodi-lightbox-next" onclick="navigateProdiLightbox(1)" aria-label="Gambar Berikutnya">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  @endif
+  <div class="prodi-lightbox-stage">
+    <img src="" alt="" id="prodiLightboxImg" class="prodi-lightbox-img" onclick="toggleProdiLightboxZoom(event)">
+    <div id="prodiLightboxCaption" class="prodi-lightbox-caption"></div>
+  </div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
 <script>
-  function switchProdiPhoto(url, btn) {
-    const mainImg = document.getElementById('prodiMainImage');
-    if (mainImg) {
-      mainImg.src = url;
-    }
-    document.querySelectorAll('.prodi-thumb-btn').forEach(el => el.classList.remove('active'));
-    if (btn) {
-      btn.classList.add('active');
+  const prodiZoomItems = @json($zoomItems);
+  let prodiZoomIndex = 0;
+
+  function openProdiLightbox(index) {
+    if (!Array.isArray(prodiZoomItems) || prodiZoomItems.length === 0) return;
+    const modal = document.getElementById('prodiLightbox');
+    if (!modal) return;
+
+    prodiZoomIndex = Math.max(0, Math.min(index, prodiZoomItems.length - 1));
+    renderProdiLightbox();
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderProdiLightbox() {
+    const img = document.getElementById('prodiLightboxImg');
+    const caption = document.getElementById('prodiLightboxCaption');
+    const item = prodiZoomItems[prodiZoomIndex];
+    if (!img || !item) return;
+
+    img.classList.remove('is-zoomed');
+    img.src = item.url;
+    img.alt = item.caption || '';
+    if (caption) {
+      const counter = prodiZoomItems.length > 1 ? ` (${prodiZoomIndex + 1}/${prodiZoomItems.length})` : '';
+      caption.textContent = (item.caption || '') + counter + ' · Klik gambar untuk zoom in/out';
     }
   }
+
+  function closeProdiLightbox() {
+    const modal = document.getElementById('prodiLightbox');
+    const img = document.getElementById('prodiLightboxImg');
+    if (modal) modal.classList.remove('is-open');
+    if (img) img.classList.remove('is-zoomed');
+    document.body.style.overflow = '';
+  }
+
+  function navigateProdiLightbox(step) {
+    if (!Array.isArray(prodiZoomItems) || prodiZoomItems.length <= 1) return;
+    prodiZoomIndex = (prodiZoomIndex + step + prodiZoomItems.length) % prodiZoomItems.length;
+    renderProdiLightbox();
+  }
+
+  function toggleProdiLightboxZoom(event) {
+    event.stopPropagation();
+    const img = document.getElementById('prodiLightboxImg');
+    if (img) img.classList.toggle('is-zoomed');
+  }
+
+  function handleProdiLightboxBackdrop(event) {
+    if (event.target && event.target.id === 'prodiLightbox') {
+      closeProdiLightbox();
+    }
+  }
+
+  function checkProdiGalleryEmpty() {
+    const grid = document.getElementById('prodiGalleryGrid');
+    const card = document.getElementById('prodiGalleryCard');
+    if (grid && card && grid.querySelectorAll('.prodi-gallery-col').length === 0) {
+      card.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const modal = document.getElementById('prodiLightbox');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeProdiLightbox();
+    if (e.key === 'ArrowRight') navigateProdiLightbox(1);
+    if (e.key === 'ArrowLeft') navigateProdiLightbox(-1);
+  });
 </script>
 @endpush
 

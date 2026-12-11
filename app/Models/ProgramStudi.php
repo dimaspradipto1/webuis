@@ -58,37 +58,52 @@ class ProgramStudi extends Model
         });
     }
 
+    public static function resolvePhotoUrl(?string $path): ?string
+    {
+        $raw = trim((string) $path);
+        if ($raw === '') {
+            return null;
+        }
+        if (preg_match('/^https?:\/\//i', $raw)) {
+            return $raw;
+        }
+
+        $clean = ltrim($raw, '/');
+        if (str_starts_with($clean, 'assets/')) {
+            return asset($clean);
+        }
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, strlen('storage/'));
+        }
+
+        return asset('storage/'.$clean);
+    }
+
     public function getThumbnailUrlAttribute(): ?string
     {
         $thumb = $this->thumbnail ?: $this->foto;
-        if (empty($thumb)) {
-            return null;
-        }
-        if (str_starts_with($thumb, 'http')) {
-            return $thumb;
-        }
-        if (str_starts_with($thumb, 'assets/')) {
-            return asset($thumb);
-        }
 
-        return asset('storage/'.$thumb);
+        return self::resolvePhotoUrl($thumb);
     }
 
     public function getFotoUrlAttribute(): ?string
     {
-        return $this->thumbnail_url ?: (empty($this->foto) ? null : (str_starts_with($this->foto, 'http') ? $this->foto : (str_starts_with($this->foto, 'assets/') ? asset($this->foto) : asset('storage/'.$this->foto))));
+        return $this->thumbnail_url ?: self::resolvePhotoUrl($this->foto);
     }
 
     public function getGalleryPhotosAttribute(): array
     {
         $photos = [];
-        if (! empty($this->foto)) {
-            $photos[] = $this->foto;
+        $thumbPath = trim((string) ($this->thumbnail ?? ''));
+
+        if (! empty($this->foto) && trim((string) $this->foto) !== $thumbPath) {
+            $photos[] = trim((string) $this->foto);
         }
         if (is_array($this->galeri)) {
             foreach ($this->galeri as $img) {
-                if (! empty($img) && ! in_array($img, $photos, true)) {
-                    $photos[] = $img;
+                $cleanImg = trim((string) $img);
+                if ($cleanImg !== '' && $cleanImg !== $thumbPath && ! in_array($cleanImg, $photos, true)) {
+                    $photos[] = $cleanImg;
                 }
             }
         }
@@ -96,19 +111,28 @@ class ProgramStudi extends Model
         return $photos;
     }
 
+    public function getGalleryPhotoUrlsAttribute(): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($path) => self::resolvePhotoUrl($path),
+            $this->gallery_photos
+        )));
+    }
+
     public function getAllPhotosAttribute(): array
     {
         $photos = [];
         if (! empty($this->thumbnail)) {
-            $photos[] = $this->thumbnail;
+            $photos[] = trim((string) $this->thumbnail);
         }
-        if (! empty($this->foto) && ! in_array($this->foto, $photos, true)) {
-            $photos[] = $this->foto;
+        if (! empty($this->foto) && ! in_array(trim((string) $this->foto), $photos, true)) {
+            $photos[] = trim((string) $this->foto);
         }
         if (is_array($this->galeri)) {
             foreach ($this->galeri as $img) {
-                if (! empty($img) && ! in_array($img, $photos, true)) {
-                    $photos[] = $img;
+                $cleanImg = trim((string) $img);
+                if ($cleanImg !== '' && ! in_array($cleanImg, $photos, true)) {
+                    $photos[] = $cleanImg;
                 }
             }
         }
@@ -118,16 +142,10 @@ class ProgramStudi extends Model
 
     public function getAllPhotoUrlsAttribute(): array
     {
-        return array_map(function ($path) {
-            if (str_starts_with($path, 'http')) {
-                return $path;
-            }
-            if (str_starts_with($path, 'assets/')) {
-                return asset($path);
-            }
-
-            return asset('storage/'.$path);
-        }, $this->all_photos);
+        return array_values(array_filter(array_map(
+            fn ($path) => self::resolvePhotoUrl($path),
+            $this->all_photos
+        )));
     }
 
     public function getMisiListAttribute(): array
