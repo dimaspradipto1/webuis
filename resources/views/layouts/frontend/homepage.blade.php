@@ -115,22 +115,7 @@
 <style>
   .uis-pillars-section {
     background: #ffffff;
-    padding: 44px 0 18px;
-  }
-  .uis-pillar-card {
-    position: relative;
-    overflow: hidden;
-    height: 100%;
-    min-height: 292px;
-    border-radius: 22px;
-    padding: 32px 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: #ffffff;
-    border: 1.5px solid #dbeee1;
-    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.03);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    padding: 48px 0 22px;
   }
   .uis-pillar-link {
     display: block;
@@ -139,121 +124,180 @@
     text-decoration: none;
   }
   .uis-pillar-link:focus-visible {
-    outline: 3px solid #facc15;
+    outline: 3px solid #fed802;
     outline-offset: 4px;
-    border-radius: 22px;
+    border-radius: 14px;
   }
-  .uis-pillar-card::after {
+  .uis-pillar-card {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    min-height: 268px;
+    border-radius: 14px;
+    padding: 28px 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.25s ease;
+  }
+  .uis-pillar-card::before {
     content: "";
     position: absolute;
-    top: -26px;
-    right: -26px;
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    background: #ecf8f0;
-    pointer-events: none;
-    transition: transform 0.3s ease;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #046b26;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .uis-pillar-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 32px rgba(10, 84, 36, 0.08);
-    border-color: #b7e1c5;
+    transform: translateY(-5px);
+    border-color: #cbd5e1;
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.12);
   }
-  .uis-pillar-card:hover::after {
-    transform: scale(1.06);
+  .uis-pillar-card:hover::before {
+    transform: scaleX(1);
   }
   .uis-pillar-card.is-primary {
-    background: #0b5626;
-    border-color: #0b5626;
-    box-shadow: 0 14px 32px rgba(11, 86, 38, 0.18);
+    background: linear-gradient(155deg, #05732a 0%, #03491b 100%);
+    border-color: #03491b;
+    box-shadow: 0 14px 32px -10px rgba(4, 107, 38, 0.32);
   }
-  .uis-pillar-card.is-primary::after {
-    background: rgba(255, 255, 255, 0.06);
+  .uis-pillar-card.is-primary::before {
+    background: #fed802;
+    transform: scaleX(1);
+  }
+  .uis-pillar-card.is-primary:hover {
+    box-shadow: 0 22px 42px -12px rgba(4, 107, 38, 0.42);
+    border-color: #046b26;
+  }
+  .uis-pillar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
   }
   .uis-pillar-icon {
-    position: relative;
-    z-index: 1;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #eef8f1;
-    color: #0f6830;
-    font-size: 22px;
-    margin-bottom: 26px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #046b26;
+    font-size: 20px;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   }
-  .uis-pillar-card.is-primary .uis-pillar-icon {
-    background: rgba(255, 255, 255, 0.13);
+  .uis-pillar-card:hover .uis-pillar-icon {
+    background: #046b26;
+    border-color: #046b26;
     color: #ffffff;
   }
-  .uis-pillar-title {
-    position: relative;
-    z-index: 1;
+  .uis-pillar-card.is-primary .uis-pillar-icon {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fed802;
+  }
+  .uis-pillar-card.is-primary:hover .uis-pillar-icon {
+    background: #fed802;
+    border-color: #fed802;
+    color: #03491b;
+  }
+  .uis-pillar-index {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 19px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #111827;
-    margin-bottom: 12px;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+  }
+  .uis-pillar-card.is-primary .uis-pillar-index {
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .uis-pillar-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+    margin-bottom: 10px;
     line-height: 1.3;
   }
   .uis-pillar-card.is-primary .uis-pillar-title {
     color: #ffffff;
   }
   .uis-pillar-desc {
-    position: relative;
-    z-index: 1;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.65;
-    color: #64748b;
-    margin-bottom: 26px;
+    color: #475569;
+    margin-bottom: 24px;
   }
   .uis-pillar-card.is-primary .uis-pillar-desc {
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.84);
   }
-  .uis-pillar-badge {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
+  .uis-pillar-footer {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    width: fit-content;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: #eef8f1;
-    border: 1px solid #d2ebd9;
-    color: #0f6830;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .uis-pillar-card.is-primary .uis-pillar-footer {
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+  .uis-pillar-meta {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
+    color: #046b26;
   }
-  .uis-pillar-badge-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #16a34a;
-    flex-shrink: 0;
+  .uis-pillar-card.is-primary .uis-pillar-meta {
+    color: #fed802;
   }
-  .uis-pillar-card.is-primary .uis-pillar-badge {
-    background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #facc15;
+  .uis-pillar-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    transition: color 0.2s ease;
   }
-  .uis-pillar-card.is-primary .uis-pillar-badge-dot {
-    background: #facc15;
+  .uis-pillar-cta i {
+    font-size: 13px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .uis-pillar-card:hover .uis-pillar-cta {
+    color: #046b26;
+  }
+  .uis-pillar-card:hover .uis-pillar-cta i {
+    transform: translateX(4px);
+  }
+  .uis-pillar-card.is-primary .uis-pillar-cta {
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .uis-pillar-card.is-primary:hover .uis-pillar-cta {
+    color: #fed802;
   }
   @media (max-width: 767.98px) {
     .uis-pillars-section {
-      padding: 28px 0 10px;
+      padding: 28px 0 12px;
     }
     .uis-pillar-card {
-      min-height: 245px;
-      padding: 24px 22px;
+      min-height: 230px;
+      padding: 22px 20px 18px;
     }
   }
 </style>
@@ -302,21 +346,27 @@
           @if($isCardLinked)
           <a class="uis-pillar-link" href="{{ $featureLink($card) }}" aria-label="Lihat detail {{ $card->judul }}">
           @endif
-          <div class="uis-pillar-card {{ $loop->first ? 'is-primary' : '' }}">
+          <article class="uis-pillar-card {{ $loop->first ? 'is-primary' : '' }}">
             <div>
-              <div class="uis-pillar-icon">
-                <i class="bi {{ $card->icon ?: 'bi-layers' }}"></i>
+              <div class="uis-pillar-head">
+                <div class="uis-pillar-icon">
+                  <i class="bi {{ $card->icon ?: 'bi-layers' }}"></i>
+                </div>
+                <span class="uis-pillar-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
               </div>
               <h3 class="uis-pillar-title">{{ $card->judul }}</h3>
               <p class="uis-pillar-desc">{{ trim(html_entity_decode(strip_tags($card->deskripsi), ENT_QUOTES, 'UTF-8')) }}</p>
             </div>
-            <div>
-              <span class="uis-pillar-badge">
-                <span class="uis-pillar-badge-dot"></span>
-                <span>{{ $card->badge ?? 'AKTIF' }}</span>
-              </span>
+            <div class="uis-pillar-footer">
+              <span class="uis-pillar-meta">{{ $card->badge ?? 'AKTIF' }}</span>
+              @if($isCardLinked)
+                <span class="uis-pillar-cta">
+                  <span>Selengkapnya</span>
+                  <i class="bi bi-arrow-right"></i>
+                </span>
+              @endif
             </div>
-          </div>
+          </article>
           @if($isCardLinked)
           </a>
           @endif

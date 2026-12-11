@@ -22,9 +22,9 @@ class FeatureSeeder extends Seeder
                 'urutan' => 1,
             ],
             [
-                'icon' => Feature::packIconAndBadge('bi-people', 'MOU AKTIF'),
-                'judul' => 'Kerjasama',
-                'deskripsi' => 'Mitra industri dan institusi nasional & internasional',
+                'icon' => Feature::packIconAndBadge('bi-house-door', 'AKTIF 2024'),
+                'judul' => 'Kampus Berdampak',
+                'deskripsi' => 'Mendorong inovasi dan kontribusi nyata bagi masyarakat',
                 'urutan' => 2,
             ],
             [
