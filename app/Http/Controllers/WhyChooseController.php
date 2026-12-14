@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DataTables\WhyChooseDataTable;
 use App\Http\Requests\WhyChooseRequest;
 use App\Models\WhyChoose;
 use Illuminate\Http\RedirectResponse;
@@ -11,11 +12,9 @@ use Illuminate\View\View;
 
 class WhyChooseController extends Controller
 {
-    public function index(): View
+    public function index(WhyChooseDataTable $dataTable)
     {
-        $items = WhyChoose::ordered()->get();
-
-        return view('pages.why-choose.index', compact('items'));
+        return $dataTable->render('pages.why-choose.index');
     }
 
     public function create(): View
