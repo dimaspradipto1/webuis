@@ -18,6 +18,7 @@ use App\Http\Controllers\EmagazineHumasController;
 use App\Http\Controllers\FacultyStatController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\FeatureController;
+use App\Http\Controllers\WhyChooseController;
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroHumasController;
@@ -250,6 +251,9 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('social-media', SocialMediaController::class)
         ->parameters(['social-media' => 'socialMedia']);
     Route::resource('feature', FeatureController::class);
+    Route::resource('why-choose', WhyChooseController::class)
+        ->parameters(['why-choose' => 'whyChoose'])
+        ->except(['show']);
     Route::resource('sarana', SaranaController::class);
     Route::resource('tridharma', TriDharmaController::class);
     Route::resource('tenaga-pendidik', TenagaPendidikController::class);

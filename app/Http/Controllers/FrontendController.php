@@ -162,9 +162,14 @@ class FrontendController extends Controller
             ];
         }
 
+        $whyChooses = \Illuminate\Support\Facades\Schema::hasTable('why_chooses')
+            ? \App\Models\WhyChoose::active()->ordered()->get()
+            : collect();
+
         return view('layouts.frontend.homepage', compact(
             'banners',
             'features',
+            'whyChooses',
             'saranas',
             'triDharmas',
             'tenagaPendidiks',

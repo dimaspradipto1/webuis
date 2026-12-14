@@ -903,48 +903,27 @@
       </p>
     </div>
 
+    @php
+      $whyChooseCards = (isset($whyChooses) && $whyChooses->count() > 0)
+        ? $whyChooses
+        : collect([
+            (object) ['judul' => 'Kurikulum Berbasis Industri', 'deskripsi' => 'Materi kuliah diselaraskan dengan kebutuhan kompetensi industri, Permenaker, dan standar sertifikasi internasional.'],
+            (object) ['judul' => 'Dosen Ahli & Praktisi', 'deskripsi' => 'Diajar langsung oleh akademisi bergelar doktor (S3) dan praktisi industri berpengalaman di bidang IT, manufaktur, bisnis, dan K3.'],
+            (object) ['judul' => 'Laboratorium Mutakhir', 'deskripsi' => 'Peralatan komputasi AI, laboratorium jaringan Cisco, studio teknik industri, perancangan logistik, dan pengujian K3 lingkungan.'],
+            (object) ['judul' => '100+ Mitra Industri & Korporasi', 'deskripsi' => 'Kerjasama magang dan penempatan kerja luas di kawasan industri Batamindo, Panbil, BUMN, galangan kapal, dan instansi perbankan.'],
+            (object) ['judul' => 'Karakter Imtaq & Entrepreneur', 'deskripsi' => 'Pembinaan karakter profesional muda yang jujur, amanah, berjiwa wirausaha mandiri, dan berlandaskan keimanan dan ketaqwaan.'],
+            (object) ['judul' => 'Sertifikasi Kompetensi SKPI', 'deskripsi' => 'Kesempatan memperoleh Surat Keterangan Pendamping Ijazah (SKPI) dan sertifikasi kompetensi keahlian BNSP berstandar internasional.'],
+        ]);
+    @endphp
     <div class="row g-3">
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
-        <div class="value-card">
-          <div class="value-title">Kurikulum Berbasis Industri</div>
-          <p class="value-desc">Materi kuliah diselaraskan dengan kebutuhan kompetensi industri, Permenaker, dan standar sertifikasi internasional.</p>
+      @foreach($whyChooseCards as $item)
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ min(600, $loop->iteration * 80) }}">
+          <div class="value-card">
+            <div class="value-title">{{ $item->judul }}</div>
+            <p class="value-desc">{{ $item->deskripsi }}</p>
+          </div>
         </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
-        <div class="value-card">
-          <div class="value-title">Dosen Ahli & Praktisi</div>
-          <p class="value-desc">Diajar langsung oleh akademisi bergelar doktor (S3) dan praktisi industri berpengalaman di bidang IT, manufaktur, bisnis, dan K3.</p>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
-        <div class="value-card">
-          <div class="value-title">Laboratorium Mutakhir</div>
-          <p class="value-desc">Peralatan komputasi AI, laboratorium jaringan Cisco, studio teknik industri, perancangan logistik, dan pengujian K3 lingkungan.</p>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
-        <div class="value-card">
-          <div class="value-title">100+ Mitra Industri & Korporasi</div>
-          <p class="value-desc">Kerjasama magang dan penempatan kerja luas di kawasan industri Batamindo, Panbil, BUMN, galangan kapal, dan instansi perbankan.</p>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
-        <div class="value-card">
-          <div class="value-title">Karakter Imtaq & Entrepreneur</div>
-          <p class="value-desc">Pembinaan karakter profesional muda yang jujur, amanah, berjiwa wirausaha mandiri, dan berlandaskan keimanan dan ketaqwaan.</p>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="600">
-        <div class="value-card">
-          <div class="value-title">Sertifikasi Kompetensi SKPI</div>
-          <p class="value-desc">Kesempatan memperoleh Surat Keterangan Pendamping Ijazah (SKPI) dan sertifikasi kompetensi keahlian BNSP berstandar internasional.</p>
-        </div>
-      </div>
+      @endforeach
     </div>
   </div>
 </section>
