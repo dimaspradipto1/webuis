@@ -150,20 +150,21 @@ class News extends Model
 
             $mainUrl = $this->thumbnail ?: ($allPhotos[0] ?? null);
 
-            Gallery::updateOrCreate(
-                ['news_id' => $this->id],
-                [
-                    'judul' => $this->title,
-                    'slug' => $this->slug,
-                    'kategori' => $kategoriGaleri,
-                    'kategori_berita' => $this->category,
-                    'deskripsi' => $this->description ?: Str::limit(strip_tags($this->content ?? ''), 150),
-                    'url' => $mainUrl,
-                    'galeri' => $allPhotos,
-                    'created_at' => $this->published_at ?: ($this->created_at ?: now()),
-                    'updated_at' => $this->updated_at ?: now(),
-                ]
-            );
+            $publishTime = $this->published_at ?: ($this->created_at ?: now());
+
+            $gallery = Gallery::firstOrNew(['news_id' => $this->id]);
+            $gallery->fill([
+                'judul' => $this->title,
+                'kategori' => $kategoriGaleri,
+                'kategori_berita' => $this->category,
+                'deskripsi' => $this->description ?: Str::limit(strip_tags($this->content ?? ''), 150),
+                'url' => $mainUrl,
+                'galeri' => $allPhotos,
+            ]);
+            $gallery->timestamps = false;
+            $gallery->created_at = $publishTime;
+            $gallery->updated_at = $this->updated_at ?: $publishTime;
+            $gallery->save();
         } else {
             Gallery::where('news_id', $this->id)->delete();
         }

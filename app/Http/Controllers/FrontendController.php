@@ -126,7 +126,7 @@ class FrontendController extends Controller
         $faqs = Faq::take(6)->get();
         $galleries = Gallery::with('news')->where(function ($q) {
             $q->where('kategori', 'universitas')->orWhereNull('kategori');
-        })->latest()->take(6)->get();
+        })->orderByDesc('created_at')->orderByDesc('id')->take(6)->get();
         $prestasis = News::where('status', 'published')
             ->where('category', 'Prestasi Mahasiswa')
             ->orderByDesc('published_at')
@@ -483,7 +483,7 @@ class FrontendController extends Controller
             $kategori = 'universitas';
         }
 
-        $galleries = $query->latest()->paginate(12)->withPath(
+        $galleries = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(12)->withPath(
             $kategori === 'humas' ? url('/galeri/humas') : url('/galeri')
         );
 
@@ -525,7 +525,8 @@ class FrontendController extends Controller
 
         $otherGalleries = Gallery::with('news')->where('id', '!=', $gallery->id)
             ->when(! empty($gallery->kategori), fn ($q) => $q->where('kategori', $gallery->kategori))
-            ->latest('id')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->take(6)
             ->get();
 

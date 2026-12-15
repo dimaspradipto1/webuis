@@ -20,6 +20,8 @@ class Gallery extends Model
         'deskripsi',
         'url',
         'galeri',
+        'created_at',
+        'updated_at',
     ];
 
     protected $casts = [
