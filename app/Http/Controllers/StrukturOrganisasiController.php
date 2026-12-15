@@ -128,6 +128,7 @@ class StrukturOrganisasiController extends Controller
             $currentPhotos = array_values(array_filter($currentPhotos, fn ($p) => ! in_array($p, $deletedPhotos, true)));
         }
 
+        $newlyUploaded = [];
         if ($request->hasFile('foto')) {
             $files = $request->file('foto');
             if (! is_array($files)) {
@@ -135,13 +136,25 @@ class StrukturOrganisasiController extends Controller
             }
             foreach ($files as $file) {
                 if ($file && $file->isValid()) {
-                    $currentPhotos[] = $file->store('assets/pimpinan', 'public');
+                    $newlyUploaded[] = $file->store('assets/pimpinan', 'public');
                 }
             }
         }
 
         $mainPhotoSelection = $request->input('main_photo');
-        if (! empty($mainPhotoSelection) && in_array($mainPhotoSelection, $currentPhotos, true)) {
+        $oldMainPhoto = $pimpinan->foto;
+        $userChangedMainSelection = ! empty($mainPhotoSelection) && $mainPhotoSelection !== $oldMainPhoto;
+
+        if (! empty($newlyUploaded)) {
+            if ($userChangedMainSelection) {
+                $currentPhotos = array_merge($currentPhotos, $newlyUploaded);
+            } else {
+                // Jika user mengunggah foto baru saat edit, jadikan foto baru sebagai foto utama
+                $currentPhotos = array_merge($newlyUploaded, $currentPhotos);
+            }
+        }
+
+        if ($userChangedMainSelection && in_array($mainPhotoSelection, $currentPhotos, true)) {
             $currentPhotos = array_values(array_diff($currentPhotos, [$mainPhotoSelection]));
             array_unshift($currentPhotos, $mainPhotoSelection);
         }

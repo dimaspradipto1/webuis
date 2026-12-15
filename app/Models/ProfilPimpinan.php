@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasVirtualSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProfilPimpinan extends Model
@@ -49,19 +50,37 @@ class ProfilPimpinan extends Model
         });
     }
 
-    public function getFotoUrlAttribute(): string
+    public static function resolvePhotoUrl(?string $path): string
     {
-        if (empty($this->foto)) {
+        $raw = trim((string) $path);
+        if ($raw === '') {
             return asset('assets/img/logouis.png');
         }
-        if (str_starts_with($this->foto, 'http')) {
-            return $this->foto;
-        }
-        if (str_starts_with($this->foto, 'assets/')) {
-            return asset($this->foto);
+        if (preg_match('/^https?:\/\//i', $raw)) {
+            return $raw;
         }
 
-        return asset('storage/'.$this->foto);
+        $clean = ltrim($raw, '/');
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, strlen('storage/'));
+        }
+
+        // File hasil upload (termasuk assets/pimpinan/...) berada di disk public (/storage/...)
+        if (Storage::disk('public')->exists($clean) || str_starts_with($clean, 'assets/pimpinan/')) {
+            return asset('storage/'.$clean);
+        }
+
+        // Aset statis bawaan (seperti assets/img/logouis.png)
+        if (str_starts_with($clean, 'assets/') && file_exists(public_path($clean))) {
+            return asset($clean);
+        }
+
+        return asset('storage/'.$clean);
+    }
+
+    public function getFotoUrlAttribute(): string
+    {
+        return self::resolvePhotoUrl($this->foto);
     }
 
     public function getAllPhotosAttribute(): array
@@ -83,16 +102,10 @@ class ProfilPimpinan extends Model
 
     public function getAllPhotoUrlsAttribute(): array
     {
-        return array_map(function ($path) {
-            if (str_starts_with($path, 'http')) {
-                return $path;
-            }
-            if (str_starts_with($path, 'assets/')) {
-                return asset($path);
-            }
-
-            return asset('storage/'.$path);
-        }, $this->all_photos);
+        return array_map(
+            fn ($path) => self::resolvePhotoUrl($path),
+            $this->all_photos
+        );
     }
 }
 
