@@ -115,13 +115,15 @@ class FrontendController extends Controller
             ->get();
         $pengumumans = PengumumanAgenda::where('tipe', 'pengumuman')
             ->where('is_active', true)
-            ->orderBy('urutan')
+            ->orderByDesc('updated_at')
             ->orderByDesc('id')
+            ->take(2)
             ->get();
         $agendas = PengumumanAgenda::where('tipe', 'agenda')
             ->where('is_active', true)
-            ->orderBy('urutan')
+            ->orderByDesc('updated_at')
             ->orderByDesc('id')
+            ->take(2)
             ->get();
         $faqs = Faq::take(6)->get();
         $galleries = Gallery::with('news')->where(function ($q) {
