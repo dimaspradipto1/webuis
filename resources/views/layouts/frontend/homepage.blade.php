@@ -1484,7 +1484,7 @@
                   $ormawaCardImg = $ormawa->logo ?: $ormawa->foto_kegiatan;
                 @endphp
                 @if(!empty($ormawaCardImg))
-                  <img src="{{ asset('storage/' . $ormawaCardImg) }}" alt="{{ $ormawa->nama_organisasi }}" class="uis-card-logo" loading="lazy">
+                  <img src="{{ asset('storage/' . $ormawaCardImg) }}" alt="{{ $ormawa->nama_organisasi }}" class="uis-card-logo" draggable="false">
                 @else
                   <div class="mirror-card-fallback-icon">
                     <i class="bi bi-people-fill"></i>
@@ -2351,8 +2351,9 @@
       });
     }
 
-    if (document.querySelector('.alumniSwiper')) {
-      new Swiper('.alumniSwiper', {
+    if (typeof Swiper !== 'undefined' && document.querySelector('.alumniSwiper')) {
+      try {
+        new Swiper('.alumniSwiper', {
         slidesPerView: 1,
         spaceBetween: 24,
         loop: true,
@@ -2381,6 +2382,9 @@
           }
         }
       });
+      } catch (swiperErr) {
+        console.warn('Alumni Swiper init skipped:', swiperErr);
+      }
     }
 
     // ── Live Search Berita Homepage ─────────────────────────────────────────
@@ -2671,6 +2675,7 @@
     }
 
     // ── Continuous 3D Cylinder Horizon Motion Engine (Ormawa & Kegiatan Mahasiswa) ────────
+    try {
     const ormawaViewport = document.getElementById('ormawaCylinderViewport');
     const ormawaTrack = document.getElementById('ormawaCylinderTrack');
 
@@ -2687,14 +2692,15 @@
 
         let cardWidth = cards[0].offsetWidth || (window.innerWidth < 768 ? 165 : 230);
         let gap = window.innerWidth < 768 ? 14 : 22;
-        let itemStep = cardWidth + gap;
-        let singleCycleWidth = uniqueCount * itemStep;
+        let itemStep = Math.max(120, cardWidth + gap);
+        let singleCycleWidth = Math.max(120, uniqueCount * itemStep);
 
         let scrollPos = 0;
         let baseSpeed = 0.85;
         let currentSpeed = baseSpeed;
         let targetSpeed = baseSpeed;
         let isDragging = false;
+        let activePointerId = null;
         let dragStartX = 0;
         let dragStartPos = 0;
         let lastDragX = 0;
@@ -2702,15 +2708,20 @@
         let activeCardRef = null;
 
         function updateOrmawaDimensions() {
-          cardWidth = cards[0].offsetWidth || (window.innerWidth < 768 ? 165 : 230);
+          const measured = cards[0] ? cards[0].offsetWidth : 0;
+          cardWidth = measured > 40 ? measured : (window.innerWidth < 768 ? 165 : 230);
           gap = window.innerWidth < 768 ? 14 : 22;
-          itemStep = cardWidth + gap;
-          singleCycleWidth = uniqueCount * itemStep;
+          itemStep = Math.max(120, cardWidth + gap);
+          singleCycleWidth = Math.max(120, uniqueCount * itemStep);
         }
         window.addEventListener('resize', updateOrmawaDimensions);
         updateOrmawaDimensions();
 
         function renderOrmawaCylinder() {
+          if (!Number.isFinite(scrollPos)) scrollPos = 0;
+          if (!Number.isFinite(currentSpeed)) currentSpeed = baseSpeed;
+          if (!Number.isFinite(dragVel)) dragVel = 0;
+
           if (!isDragging) {
             currentSpeed += (targetSpeed - currentSpeed) * 0.08;
             scrollPos += currentSpeed;
@@ -2721,28 +2732,28 @@
             }
           }
 
-          if (scrollPos >= singleCycleWidth) {
-            scrollPos -= singleCycleWidth;
-            if (isDragging) dragStartPos -= singleCycleWidth;
-          } else if (scrollPos < 0) {
-            scrollPos += singleCycleWidth;
-            if (isDragging) dragStartPos += singleCycleWidth;
+          // Seamless infinite wrap menggunakan modulo (selalu aman walau loncat banyak)
+          if (singleCycleWidth > 0) {
+            const wrapped = ((scrollPos % singleCycleWidth) + singleCycleWidth) % singleCycleWidth;
+            if (isDragging && wrapped !== scrollPos) {
+              dragStartPos += (wrapped - scrollPos);
+            }
+            scrollPos = wrapped;
           }
 
-          const viewWidth = ormawaViewport.offsetWidth || window.innerWidth;
+          const viewWidth = ormawaViewport.offsetWidth || window.innerWidth || 1200;
           const centerX = viewWidth / 2;
           const radius = Math.min(2400, Math.max(900, viewWidth * 1.05));
-          const totalWidth = totalCards * itemStep;
+          const totalWidth = Math.max(itemStep, totalCards * itemStep);
 
           let closestCard = null;
           let minDistance = Infinity;
 
           for (let i = 0; i < totalCards; i++) {
             const card = cards[i];
-            let cardBaseX = (i * itemStep) - scrollPos;
-
-            while (cardBaseX - centerX < -totalWidth / 2) cardBaseX += totalWidth;
-            while (cardBaseX - centerX > totalWidth / 2) cardBaseX -= totalWidth;
+            const rawDelta = ((i * itemStep) - scrollPos) - centerX;
+            const wrappedDelta = ((((rawDelta + totalWidth / 2) % totalWidth) + totalWidth) % totalWidth) - totalWidth / 2;
+            const cardBaseX = centerX + wrappedDelta;
 
             const cardCenter = cardBaseX + cardWidth / 2;
             const distFromCenter = cardCenter - centerX;
@@ -2809,34 +2820,52 @@
         let hasMovedSignificantly = false;
 
         ormawaViewport.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           isDragging = true;
           hasMovedSignificantly = false;
+          activePointerId = e.pointerId;
           dragStartX = e.clientX;
           dragStartPos = scrollPos;
           lastDragX = e.clientX;
           dragVel = 0;
-          ormawaViewport.setPointerCapture(e.pointerId);
         });
 
         ormawaViewport.addEventListener('pointermove', (e) => {
           if (!isDragging) return;
-          const delta = e.clientX - lastDragX;
-          if (Math.abs(e.clientX - dragStartX) > 6) {
+          const totalDeltaX = e.clientX - dragStartX;
+          if (!hasMovedSignificantly && Math.abs(totalDeltaX) > 8) {
             hasMovedSignificantly = true;
+            try {
+              ormawaViewport.setPointerCapture(activePointerId);
+            } catch (err) {}
           }
+          if (!hasMovedSignificantly) return;
+          const delta = e.clientX - lastDragX;
           dragVel = -delta;
           lastDragX = e.clientX;
-          scrollPos = dragStartPos - (e.clientX - dragStartX);
+          scrollPos = dragStartPos - totalDeltaX;
         });
 
-        function endOrmawaDrag() {
+        function endOrmawaDrag(e) {
           if (!isDragging) return;
           isDragging = false;
           targetSpeed = baseSpeed;
+          try {
+            const pid = (e && e.pointerId != null) ? e.pointerId : activePointerId;
+            if (pid != null && ormawaViewport.hasPointerCapture(pid)) {
+              ormawaViewport.releasePointerCapture(pid);
+            }
+          } catch (err) {}
+          activePointerId = null;
+          if (hasMovedSignificantly) {
+            setTimeout(() => { hasMovedSignificantly = false; }, 50);
+          }
         }
 
         ormawaViewport.addEventListener('pointerup', endOrmawaDrag);
         ormawaViewport.addEventListener('pointercancel', endOrmawaDrag);
+        window.addEventListener('pointerup', endOrmawaDrag);
+        window.addEventListener('blur', endOrmawaDrag);
 
         ormawaTrack.addEventListener('click', (e) => {
           if (hasMovedSignificantly) return;
@@ -2859,6 +2888,9 @@
           }
         });
       }
+    }
+    } catch (ormawaErr) {
+      console.error('Ormawa cylinder error:', ormawaErr);
     }
 
     // ═══════════════════════════════════════════════
@@ -2906,6 +2938,10 @@
         updateDimensions();
 
         function renderCylinder() {
+          if (!Number.isFinite(scrollPos)) scrollPos = 0;
+          if (!Number.isFinite(currentSpeed)) currentSpeed = baseSpeed;
+          if (!Number.isFinite(dragVel)) dragVel = 0;
+
           // Transisi terus berjalan tanpa henti
           if (!isDragging) {
             currentSpeed += (targetSpeed - currentSpeed) * 0.08;
@@ -2917,30 +2953,28 @@
             }
           }
 
-          // Loop tak berujung (seamless infinite wrap)
-          if (scrollPos >= singleCycleWidth) {
-            scrollPos -= singleCycleWidth;
-            if (isDragging) dragStartPos -= singleCycleWidth;
-          } else if (scrollPos < 0) {
-            scrollPos += singleCycleWidth;
-            if (isDragging) dragStartPos += singleCycleWidth;
+          // Loop tak berujung (seamless infinite wrap dengan modulo)
+          if (singleCycleWidth > 0) {
+            const wrapped = ((scrollPos % singleCycleWidth) + singleCycleWidth) % singleCycleWidth;
+            if (isDragging && wrapped !== scrollPos) {
+              dragStartPos += (wrapped - scrollPos);
+            }
+            scrollPos = wrapped;
           }
 
-          const viewWidth = cylinderViewport.offsetWidth || window.innerWidth;
+          const viewWidth = cylinderViewport.offsetWidth || window.innerWidth || 1200;
           const centerX = viewWidth / 2;
           const radius = Math.min(2400, Math.max(900, viewWidth * 1.05));
-          const totalWidth = totalCards * itemStep;
+          const totalWidth = Math.max(itemStep, totalCards * itemStep);
 
           let closestCard = null;
           let minDistance = Infinity;
 
           for (let i = 0; i < totalCards; i++) {
             const card = cards[i];
-            let cardBaseX = (i * itemStep) - scrollPos;
-
-            // Sirkulasi posisi relatif terhadap titik tengah
-            while (cardBaseX - centerX < -totalWidth / 2) cardBaseX += totalWidth;
-            while (cardBaseX - centerX > totalWidth / 2) cardBaseX -= totalWidth;
+            const rawDelta = ((i * itemStep) - scrollPos) - centerX;
+            const wrappedDelta = ((((rawDelta + totalWidth / 2) % totalWidth) + totalWidth) % totalWidth) - totalWidth / 2;
+            const cardBaseX = centerX + wrappedDelta;
 
             const cardCenter = cardBaseX + cardWidth / 2;
             const distFromCenter = cardCenter - centerX;
@@ -3012,36 +3046,55 @@
         });
 
         let hasMovedSignificantly = false;
+        let activePointerId = null;
 
         cylinderViewport.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           isDragging = true;
           hasMovedSignificantly = false;
+          activePointerId = e.pointerId;
           dragStartX = e.clientX;
           dragStartPos = scrollPos;
           lastDragX = e.clientX;
           dragVel = 0;
-          cylinderViewport.setPointerCapture(e.pointerId);
         });
 
         cylinderViewport.addEventListener('pointermove', (e) => {
           if (!isDragging) return;
-          const delta = e.clientX - lastDragX;
-          if (Math.abs(e.clientX - dragStartX) > 6) {
+          const totalDeltaX = e.clientX - dragStartX;
+          if (!hasMovedSignificantly && Math.abs(totalDeltaX) > 8) {
             hasMovedSignificantly = true;
+            try {
+              cylinderViewport.setPointerCapture(activePointerId);
+            } catch (err) {}
           }
+          if (!hasMovedSignificantly) return;
+          const delta = e.clientX - lastDragX;
           dragVel = -delta;
           lastDragX = e.clientX;
-          scrollPos = dragStartPos - (e.clientX - dragStartX);
+          scrollPos = dragStartPos - totalDeltaX;
         });
 
-        function endDrag() {
+        function endDrag(e) {
           if (!isDragging) return;
           isDragging = false;
           targetSpeed = baseSpeed;
+          try {
+            const pid = (e && e.pointerId != null) ? e.pointerId : activePointerId;
+            if (pid != null && cylinderViewport.hasPointerCapture(pid)) {
+              cylinderViewport.releasePointerCapture(pid);
+            }
+          } catch (err) {}
+          activePointerId = null;
+          if (hasMovedSignificantly) {
+            setTimeout(() => { hasMovedSignificantly = false; }, 50);
+          }
         }
 
         cylinderViewport.addEventListener('pointerup', endDrag);
         cylinderViewport.addEventListener('pointercancel', endDrag);
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('blur', endDrag);
 
         // Klik Card
         cylinderTrack.addEventListener('click', (e) => {
