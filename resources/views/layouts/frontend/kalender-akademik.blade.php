@@ -597,6 +597,21 @@
   border-radius: 50%;
   background: rgba(15, 23, 42, 0.7);
 }
+.ka-day-toga-icon {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: #FED802;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.ka-color-legend-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Footnotes 2-Kolom Kotak Putih di Bawah Tiap Bulan (Persis Acuan) */
 .ka-month-notes {
@@ -1022,6 +1037,7 @@ function renderTwelveMonths() {
       if (!isOther && dateKey === todayKey) classes.push('is-today');
 
       let multiDot = '';
+      let togaIcon = '';
       let titleAttr = '';
       let onclickAttr = '';
 
@@ -1036,6 +1052,15 @@ function renderTwelveMonths() {
           return spanA - spanB;
         });
 
+        const hasWisuda = sortedDayEvents.some(ev => {
+          const cat = (ev.kategori || '').toLowerCase();
+          const title = (ev.kegiatan || '').toLowerCase();
+          return cat === 'wisuda' || title.includes('wisuda') || title.includes('yudisium');
+        });
+        if (hasWisuda) {
+          togaIcon = '<i class="bi bi-mortarboard-fill ka-day-toga-icon" aria-hidden="true"></i>';
+        }
+
         const primaryEv = sortedDayEvents[0];
         const isSingleDaySpecial = (primaryEv.tanggal_selesai || primaryEv.tanggal_mulai) === primaryEv.tanggal_mulai
           || primaryEv.kategori === 'Wisuda'
@@ -1043,12 +1068,12 @@ function renderTwelveMonths() {
 
         // Pertahankan ritme warna weekend (Minggu putih-merah, Sabtu merah-putih) seperti acuan AMIKOM
         // kecuali untuk agenda khusus 1 hari / Wisuda
-        if (!isWeekend || isSingleDaySpecial) {
+        if (!isWeekend || isSingleDaySpecial || hasWisuda) {
           const conf1 = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
           if (sortedDayEvents.length > 1 && sortedDayEvents[1].kategori !== primaryEv.kategori) {
             const conf2 = categoryConfigs[sortedDayEvents[1].kategori] || categoryConfigs['Akademik'];
-            const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#fef016');
-            const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#f97316');
+            const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFE066');
+            const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#FB923C');
             styleAttr = `style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%);color:${conf1.text};"`;
           } else {
             const bgProp = conf1.bg.includes('gradient') ? `background:${conf1.bg}` : `background-color:${conf1.bg}`;
@@ -1063,7 +1088,7 @@ function renderTwelveMonths() {
         }
       }
 
-      daysHtml += `<div class="${classes.join(' ')}" ${styleAttr} ${titleAttr} ${onclickAttr}>${dayNum}${multiDot}</div>`;
+      daysHtml += `<div class="${classes.join(' ')}" ${styleAttr} ${titleAttr} ${onclickAttr}>${dayNum}${togaIcon}${multiDot}</div>`;
     }
 
     // Catatan di bawah kalender bulan HANYA untuk hari libur nasional / kalender pemerintah
@@ -1134,11 +1159,14 @@ function renderKeteranganCards() {
       const conf = categoryConfigs[key];
       if (!conf) return '';
       const swatchStyle = key === 'Libur'
-        ? 'background-color:#ef0000;'
+        ? 'background-color:#EF4444;'
         : (conf.bg.includes('gradient') ? `background:${conf.bg};` : `background-color:${conf.bg};`);
+      const innerIcon = key === 'Wisuda'
+        ? '<i class="bi bi-mortarboard-fill" style="font-size:13px;color:#FED802;"></i>'
+        : '';
       return `
         <div class="ka-color-legend-row">
-          <span class="ka-color-legend-square" style="${swatchStyle}"></span>
+          <span class="ka-color-legend-square" style="${swatchStyle}">${innerIcon}</span>
           <span>${conf.label}</span>
         </div>
       `;
@@ -1194,13 +1222,14 @@ function renderKeteranganCards() {
       return `<li onclick="openKaDateModal('${safeKey}')"><strong>${ev.kegiatan}</strong> &rarr; ${rangeStr}</li>`;
     }).join('');
 
+    const titleIcon = catKey === 'Wisuda' ? '<i class="bi bi-mortarboard-fill me-1" style="color:#7C3AED;"></i>' : '';
     const col = document.createElement('div');
     col.className = 'col-12 col-md-6';
     col.innerHTML = `
       <div class="ka-ket-box" style="border-left-color: ${borderColor};">
         <div class="ka-ket-box-head">
           <span class="ka-ket-swatch" style="${swatchBg};"></span>
-          <span class="ka-ket-title">${conf.label}</span>
+          <span class="ka-ket-title">${titleIcon}${conf.label}</span>
         </div>
         <ul class="ka-ket-list">
           ${itemsHtml}
