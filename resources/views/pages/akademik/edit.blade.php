@@ -512,7 +512,23 @@
                         }
 
                         function triggerSyncDokumen() {
-                            if (confirm('Sistem akan membaca ulang berkas kalender yang tersimpan dan menyinkronkan daftar tanggal ke tabel kalender. Lanjutkan?')) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Baca Ulang Berkas Kalender?',
+                                    text: 'Sistem akan membaca ulang berkas kalender yang tersimpan dan menyinkronkan daftar tanggal ke tabel kalender.',
+                                    icon: 'question',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#046B26',
+                                    cancelButtonColor: '#6c757d',
+                                    confirmButtonText: 'Ya, Baca Ulang',
+                                    cancelButtonText: 'Batal',
+                                    reverseButtons: true
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        document.getElementById('formHiddenSyncDokumen').submit();
+                                    }
+                                });
+                            } else if (confirm('Sistem akan membaca ulang berkas kalender yang tersimpan dan menyinkronkan daftar tanggal ke tabel kalender. Lanjutkan?')) {
                                 document.getElementById('formHiddenSyncDokumen').submit();
                             }
                         }
