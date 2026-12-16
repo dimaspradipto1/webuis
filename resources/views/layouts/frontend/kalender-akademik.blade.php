@@ -88,6 +88,18 @@
         <div class="row g-3" id="kaTwelveMonthsGrid">
           {{-- Di-render otomatis via JS --}}
         </div>
+
+        {{-- CARD KETERANGAN AKADEMIK (PERSIS ACUAN) --}}
+        <div class="ka-keterangan-card mt-4" id="kaKeteranganSection">
+          <div class="ka-keterangan-heading">KETERANGAN:</div>
+          <div class="row g-3" id="kaKeteranganGrid">
+            {{-- Di-render otomatis dari data agenda akademik aktif via JS --}}
+          </div>
+          <div class="ka-keterangan-footer">
+            <div class="fw-bold text-dark">Catatan: Kalender akademik dapat berubah sewaktu-waktu dengan menyesuaikan situasi &amp; kondisi</div>
+            <div class="text-muted mt-1">Biro Administrasi Akademik dan Kemahasiswaan (BAAK) · Universitas Ibnu Sina</div>
+          </div>
+        </div>
       </div>
 
       {{-- MODE 2: DAFTAR JADWAL LENGKAP (TABEL RAPI) --}}
@@ -631,6 +643,86 @@
   padding: 3px 2px;
 }
 
+/* Card Keterangan Akademik di Bawah Grid Kalender (Persis Acuan) */
+.ka-keterangan-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.ka-keterangan-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #046B26;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+.ka-ket-box {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  height: 100%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+.ka-ket-box-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ka-ket-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+.ka-ket-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ka-ket-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ka-ket-list li {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #334155;
+  padding-left: 12px;
+  position: relative;
+  cursor: pointer;
+}
+.ka-ket-list li::before {
+  content: "▪";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #046B26;
+  font-weight: 700;
+}
+.ka-ket-list li:hover {
+  color: #046B26;
+}
+.ka-keterangan-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+}
+
 /* Table List Mode */
 .ka-list-table thead th {
   background: #046B26;
@@ -949,25 +1041,39 @@ function renderTwelveMonths() {
       daysHtml += `<div class="${classes.join(' ')}" ${styleAttr} ${titleAttr} ${onclickAttr}>${dayNum}${multiDot}</div>`;
     }
 
-    // Catatan agenda di bawah kalender bulan ini
-    const monthNotes = Array.from(monthEventsMap.values()).sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+    // Catatan di bawah kalender bulan HANYA untuk hari libur nasional / kalender pemerintah
+    const holidayNotes = Array.from(monthEventsMap.values())
+      .filter(ev => {
+        const cat = (ev.kategori || '').toLowerCase();
+        const title = (ev.kegiatan || '').toLowerCase();
+        return cat === 'libur'
+          || title.includes('libur')
+          || title.includes('cuti bersama')
+          || title.includes('hari raya')
+          || title.includes('natal')
+          || title.includes('tahun baru')
+          || title.includes('idul')
+          || title.includes('nyepi')
+          || title.includes('waisak')
+          || title.includes('kemerdekaan');
+      })
+      .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+
     let notesHtml = '';
-    if (monthNotes.length === 0) {
-      notesHtml = `<div class="ka-note-empty">Tidak ada agenda terjadwal.</div>`;
-    } else {
-      monthNotes.forEach(ev => {
-        const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
+    if (holidayNotes.length > 0) {
+      notesHtml = `<div class="ka-month-notes">` + holidayNotes.map(ev => {
         const startDay = parseInt((ev.tanggal_mulai || '').split('-')[2] || '1', 10);
         const endStr = ev.tanggal_selesai || ev.tanggal_mulai;
         const endDay = parseInt((endStr || '').split('-')[2] || startDay, 10);
-        const dateLabel = ev.tanggal_mulai === endStr ? `${startDay}` : `${startDay}–${endDay}`;
+        const dateLabel = ev.tanggal_mulai === endStr
+          ? `${startDay} ${monthNamesId[month]}`
+          : `${startDay}–${endDay} ${monthNamesId[month]}`;
         const safeKey = (ev.tanggal_mulai || '').replace(/'/g, '');
-        notesHtml += `
+        return `
           <div class="ka-note-item" onclick="openKaDateModal('${safeKey}')">
-            <span class="ka-note-dot" style="background:${conf.badgeBg};"></span>
             <span><strong>${dateLabel}:</strong> ${ev.kegiatan}</span>
           </div>`;
-      });
+      }).join('') + `</div>`;
     }
 
     col.innerHTML = `
@@ -985,14 +1091,85 @@ function renderTwelveMonths() {
         <div class="ka-days-grid">
           ${daysHtml}
         </div>
-        <div class="ka-month-notes">
-          ${notesHtml}
-        </div>
+        ${notesHtml}
       </div>
     `;
 
     grid.appendChild(col);
   });
+
+  renderKeteranganCards();
+}
+
+function renderKeteranganCards() {
+  const container = document.getElementById('kaKeteranganGrid');
+  if (!container) return;
+  container.innerHTML = '';
+
+  let startBound = `${selectedStartYear}-09-01`;
+  let endBound = `${selectedStartYear + 1}-08-31`;
+  if (selectedSemester === 'ganjil') {
+    endBound = `${selectedStartYear + 1}-02-29`;
+  } else if (selectedSemester === 'genap') {
+    startBound = `${selectedStartYear + 1}-03-01`;
+  }
+
+  const events = getFilteredEvents()
+    .filter(ev => {
+      const s = ev.tanggal_mulai || '';
+      const e = ev.tanggal_selesai || s;
+      return e >= startBound && s <= endBound;
+    })
+    .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+
+  const categoryOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+  const grouped = {};
+  categoryOrder.forEach(k => { grouped[k] = []; });
+
+  events.forEach(ev => {
+    const key = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(ev);
+  });
+
+  let renderedCount = 0;
+
+  categoryOrder.forEach(catKey => {
+    const list = grouped[catKey] || [];
+    if (list.length === 0) return;
+
+    renderedCount++;
+    const conf = categoryConfigs[catKey];
+    const borderColor = conf.solidBg || conf.badgeBg || '#046B26';
+    const swatchBg = conf.bg.includes('gradient') ? `background:${conf.bg}` : `background-color:${conf.bg}`;
+
+    const itemsHtml = list.map(ev => {
+      const rangeStr = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
+        ? `${formatIdDate(ev.tanggal_mulai)} - ${formatIdDate(ev.tanggal_selesai)}`
+        : formatIdDate(ev.tanggal_mulai);
+      const safeKey = (ev.tanggal_mulai || '').replace(/'/g, '');
+      return `<li onclick="openKaDateModal('${safeKey}')"><strong>${ev.kegiatan}</strong> &rarr; ${rangeStr}</li>`;
+    }).join('');
+
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6 col-lg-4';
+    col.innerHTML = `
+      <div class="ka-ket-box" style="border-left-color: ${borderColor};">
+        <div class="ka-ket-box-head">
+          <span class="ka-ket-swatch" style="${swatchBg};"></span>
+          <span class="ka-ket-title">${conf.label}</span>
+        </div>
+        <ul class="ka-ket-list">
+          ${itemsHtml}
+        </ul>
+      </div>
+    `;
+    container.appendChild(col);
+  });
+
+  if (renderedCount === 0) {
+    container.innerHTML = `<div class="col-12 text-center text-muted small py-2">Belum ada keterangan kegiatan akademik untuk semester ini.</div>`;
+  }
 }
 
 function renderScheduleTable() {
