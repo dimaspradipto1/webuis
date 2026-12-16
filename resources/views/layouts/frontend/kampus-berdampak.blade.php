@@ -186,8 +186,52 @@
 <section class="kampus-main-section">
   <div class="container">
     <div class="row g-5">
-      <!-- KOLOM KIRI: PROGRAM PILIHAN (ACCORDION) -->
+      <!-- KOLOM KIRI: TENTANG KAMPUS BERDAMPAK & POSTER -->
       <div class="col-lg-6" data-aos="fade-up" data-aos-duration="800">
+        <h2 class="kampus-column-title">{{ $setting->judul_section ?: 'Tentang Kampus Berdampak' }}</h2>
+
+        <!-- Poster Box -->
+        <div class="poster-card-wrap">
+          @php
+            $posterUrl = !empty($setting->poster)
+                ? asset('storage/' . $setting->poster)
+                : asset('storage/kampus-berdampak/poster-kampus-berdampak.jpg');
+          @endphp
+          <img src="{{ $posterUrl }}" alt="{{ $setting->judul_section ?: 'Kampus Berdampak' }}" class="poster-card-img" onerror="this.src='{{ asset('storage/kampus-berdampak/poster-kampus-berdampak.jpg') }}'">
+        </div>
+
+        <!-- Deskripsi Kampus Berdampak -->
+        <div class="kampus-desc-text">
+          {!! nl2br(e($setting->deskripsi ?: 'Merdeka Belajar Kampus Merdeka (MBKM) digaungkan sebagai upaya peningkatan pemahaman mahasiswa yang lebih teknis. Bekerjasama UIS dan Industry, Lembaga Pendidikan lainnya guna menciptakan program-program magang dan praktek kerja, yang membantu lulusan memperoleh pengalaman praktis dan memahami dunia kerja. Dari semua itu, tentu tujuannya untuk meningkatkan kompetensi lulusan, baik soft skills maupun hard skills, agar lebih siap dan relevan dengan kebutuhan zaman.')) !!}
+        </div>
+
+        <!-- Tombol Download Panduan -->
+        @php
+          $downloadUrl = '#';
+          $isExternal = false;
+          if (!empty($setting->file_panduan)) {
+              $downloadUrl = asset('storage/' . $setting->file_panduan);
+          } elseif (!empty($setting->file_panduan_url)) {
+              $downloadUrl = $setting->file_panduan_url;
+              $isExternal = true;
+          }
+        @endphp
+
+        @php
+          $buttonText = trim(preg_replace('/\s*\bMBKM\b\s*/i', ' ', (string) ($setting->tombol_teks ?? '')));
+          $buttonText = $buttonText !== '' ? $buttonText : 'Download Panduan';
+        @endphp
+
+        <div>
+          <a href="{{ $downloadUrl }}" class="btn-download-mbkm" {{ $isExternal ? 'target="_blank" rel="noopener noreferrer"' : 'download' }}>
+            <span>{{ $buttonText }}</span>
+            <i class="bi bi-chevron-right ms-1" style="font-size: 13px;"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: PROGRAM PILIHAN (ACCORDION) -->
+      <div class="col-lg-6" data-aos="fade-up" data-aos-duration="800" data-aos-delay="150">
         <h2 class="kampus-column-title">Program Pilihan</h2>
 
         <div class="program-accordion" id="accordionProgramPilihan">
@@ -221,50 +265,6 @@
               Belum ada program pilihan yang ditambahkan.
             </div>
           @endforelse
-        </div>
-      </div>
-
-      <!-- KOLOM KANAN: TENTANG KAMPUS BERDAMPAK & POSTER -->
-      <div class="col-lg-6" data-aos="fade-up" data-aos-duration="800" data-aos-delay="150">
-        <h2 class="kampus-column-title">{{ $setting->judul_section ?: 'Tentang Kampus Berdampak' }}</h2>
-
-        <!-- Poster Box -->
-        <div class="poster-card-wrap">
-          @php
-            $posterUrl = !empty($setting->poster)
-                ? asset('storage/' . $setting->poster)
-                : asset('storage/kampus-berdampak/poster-kampus-berdampak.jpg');
-          @endphp
-          <img src="{{ $posterUrl }}" alt="{{ $setting->judul_section ?: 'Kampus Berdampak' }}" class="poster-card-img" onerror="this.src='{{ asset('storage/kampus-berdampak/poster-kampus-berdampak.jpg') }}'">
-        </div>
-
-        <!-- Deskripsi MBKM -->
-        <div class="kampus-desc-text">
-          {!! nl2br(e($setting->deskripsi ?: 'Merdeka Belajar Kampus Merdeka (MBKM) digaungkan sebagai upaya peningkatan pemahaman mahasiswa yang lebih teknis. Bekerjasama UIS dan Industry, Lembaga Pendidikan lainnya guna menciptakan program-program magang dan praktek kerja, yang membantu lulusan memperoleh pengalaman praktis dan memahami dunia kerja. Dari semua itu, tentu tujuannya untuk meningkatkan kompetensi lulusan, baik soft skills maupun hard skills, agar lebih siap dan relevan dengan kebutuhan zaman.')) !!}
-        </div>
-
-        <!-- Tombol Download Panduan MBKM -->
-        @php
-          $downloadUrl = '#';
-          $isExternal = false;
-          if (!empty($setting->file_panduan)) {
-              $downloadUrl = asset('storage/' . $setting->file_panduan);
-          } elseif (!empty($setting->file_panduan_url)) {
-              $downloadUrl = $setting->file_panduan_url;
-              $isExternal = true;
-          }
-        @endphp
-
-        @php
-          $buttonText = trim(preg_replace('/\s*\bMBKM\b\s*/i', ' ', (string) ($setting->tombol_teks ?? '')));
-          $buttonText = $buttonText !== '' ? $buttonText : 'Download Panduan';
-        @endphp
-
-        <div>
-          <a href="{{ $downloadUrl }}" class="btn-download-mbkm" {{ $isExternal ? 'target="_blank" rel="noopener noreferrer"' : 'download' }}>
-            <span>{{ $buttonText }}</span>
-            <i class="bi bi-chevron-right ms-1" style="font-size: 13px;"></i>
-          </a>
         </div>
       </div>
     </div>
