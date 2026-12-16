@@ -89,11 +89,22 @@
           {{-- Di-render otomatis via JS --}}
         </div>
 
-        {{-- CARD KETERANGAN AKADEMIK (PERSIS ACUAN) --}}
+        {{-- CARD KETERANGAN AKADEMIK (KIRI: LEGENDA WARNA VERTIKAL, KANAN: DETAIL JADWAL) --}}
         <div class="ka-keterangan-card mt-4" id="kaKeteranganSection">
           <div class="ka-keterangan-heading">KETERANGAN:</div>
-          <div class="row g-3" id="kaKeteranganGrid">
-            {{-- Di-render otomatis dari data agenda akademik aktif via JS --}}
+          <div class="row g-3 align-items-start">
+            {{-- Sisi Kiri: Daftar Keterangan Warna --}}
+            <div class="col-12 col-lg-3">
+              <div class="ka-color-legend-box" id="kaColorLegendList">
+                {{-- Di-render otomatis via JS --}}
+              </div>
+            </div>
+            {{-- Sisi Kanan: Kartu Rincian Jadwal per Kategori --}}
+            <div class="col-12 col-lg-9">
+              <div class="row g-3" id="kaKeteranganGrid">
+                {{-- Di-render otomatis dari data agenda akademik aktif via JS --}}
+              </div>
+            </div>
           </div>
           <div class="ka-keterangan-footer">
             <div class="fw-bold text-dark">Catatan: Kalender akademik dapat berubah sewaktu-waktu dengan menyesuaikan situasi &amp; kondisi</div>
@@ -660,6 +671,32 @@
   margin-bottom: 14px;
   text-transform: uppercase;
 }
+.ka-color-legend-box {
+  background: #fafcfb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ka-color-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.ka-color-legend-square {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
 .ka-ket-box {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -1102,6 +1139,24 @@ function renderTwelveMonths() {
 }
 
 function renderKeteranganCards() {
+  const legendBox = document.getElementById('kaColorLegendList');
+  if (legendBox) {
+    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+    legendBox.innerHTML = legendOrder.map(key => {
+      const conf = categoryConfigs[key];
+      if (!conf) return '';
+      const swatchStyle = key === 'Libur'
+        ? 'background-color:#ef0000;'
+        : (conf.bg.includes('gradient') ? `background:${conf.bg};` : `background-color:${conf.bg};`);
+      return `
+        <div class="ka-color-legend-row">
+          <span class="ka-color-legend-square" style="${swatchStyle}"></span>
+          <span>${conf.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
   const container = document.getElementById('kaKeteranganGrid');
   if (!container) return;
   container.innerHTML = '';
@@ -1152,7 +1207,7 @@ function renderKeteranganCards() {
     }).join('');
 
     const col = document.createElement('div');
-    col.className = 'col-12 col-md-6 col-lg-4';
+    col.className = 'col-12 col-md-6';
     col.innerHTML = `
       <div class="ka-ket-box" style="border-left-color: ${borderColor};">
         <div class="ka-ket-box-head">
