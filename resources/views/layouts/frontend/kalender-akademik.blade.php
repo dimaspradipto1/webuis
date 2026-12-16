@@ -33,7 +33,7 @@
         </div>
         <div class="ka-kop-right text-md-end">
           <div class="ka-kop-title">KALENDER AKADEMIK</div>
-          <div class="ka-kop-sub">KAMPUS TERPADU UNIVERSITAS IBNU SINA</div>
+          <div class="ka-kop-sub">KAMPUSNYA PROFESIONAL MUDA</div>
           <div class="ka-kop-address">Jl. Teuku Umar, Lubuk Baja, Kota Batam, Kepulauan Riau · info@uis.ac.id</div>
         </div>
       </div>
@@ -1601,7 +1601,7 @@ async function downloadKalenderPosterPdf() {
         </div>
         <div style="text-align:right;">
           <div style="font-size:26px;font-weight:900;color:#FED802;letter-spacing:0.6px;line-height:1.1;">KALENDER AKADEMIK T.A. ${selectedStartYear}-${selectedStartYear + 1}</div>
-          <div style="font-size:12px;font-weight:700;color:#ffffff;margin-top:3px;">SARJANA (S1) &amp; PASCASARJANA (S2) — KAMPUS TERPADU</div>
+          <div style="font-size:12px;font-weight:700;color:#ffffff;margin-top:3px;">SARJANA (S1) &amp; PASCASARJANA (S2) — KAMPUSNYA PROFESIONAL MUDA</div>
           <div style="font-size:10.5px;color:rgba(255,255,255,0.85);margin-top:2px;">Jl. Teuku Umar, Lubuk Baja, Kota Batam, Kepulauan Riau · Website: uis.ac.id · Email: info@uis.ac.id</div>
         </div>
       </div>
