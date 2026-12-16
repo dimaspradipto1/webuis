@@ -244,14 +244,14 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <div class="btn-group btn-group-sm">
-                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditProgram{{ $prog->id }}" title="Edit">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-success rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" data-bs-toggle="modal" data-bs-target="#modalEditProgram{{ $prog->id }}" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </button>
-                                        <form action="{{ route('kampus-berdampak.program.destroy', $prog->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus program ini?');">
+                                        <form action="{{ route('kampus-berdampak.program.destroy', $prog->id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus program ini?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="Hapus">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" title="Hapus">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
