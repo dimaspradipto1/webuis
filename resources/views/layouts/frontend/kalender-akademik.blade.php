@@ -30,26 +30,6 @@
       </div>
     @endif
 
-    {{-- Baris Judul Atas & Pemilih Tahun Akademik --}}
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-      <div>
-        <h2 class="ka-top-label mb-0" id="kaTopLabel">KALENDER AKADEMIK 2026/2027:</h2>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <label for="kaAcademicYearSelect" class="small fw-semibold text-muted mb-0">Tahun Akademik:</label>
-        <select id="kaAcademicYearSelect" class="form-select form-select-sm fw-bold border-secondary-subtle" style="width: 145px;" onchange="changeAcademicYear(this.value)">
-          <option value="2025">2025 / 2026</option>
-          <option value="2026" selected>2026 / 2027</option>
-          <option value="2027">2027 / 2028</option>
-        </select>
-        @if($item->file_dokumen_url)
-          <a href="{{ $item->file_dokumen_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm fw-semibold text-white px-3" style="background-color: #046B26;">
-            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Unduh PDF
-          </a>
-        @endif
-      </div>
-    </div>
-
     {{-- ═══════════════════════════════════════════════
          FRAME UTAMA POSTER KALENDER AKADEMIK (ACUAN 12 BULAN)
     ═══════════════════════════════════════════════ --}}
