@@ -119,11 +119,8 @@
         </div>
       </div>
 
-      {{-- Tombol Cepat Mengambang (Print & Download Poster Kalender 12 Bulan PDF) di Pojok Kanan Bawah Frame --}}
+      {{-- Tombol Cepat Mengambang (Download Poster Kalender 12 Bulan PDF) di Pojok Kanan Bawah Frame --}}
       <div class="ka-floating-actions no-print">
-        <button type="button" class="ka-float-btn ka-float-print" onclick="window.print()" title="Cetak Kalender Akademik">
-          <i class="bi bi-printer-fill"></i>
-        </button>
         <button type="button" id="btnDownloadPosterPdf" class="ka-float-btn ka-float-download" onclick="downloadKalenderPosterPdf()" title="Unduh Poster Kalender Akademik 12 Bulan (PDF)">
           <i class="bi bi-download"></i>
         </button>
