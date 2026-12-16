@@ -247,28 +247,29 @@
 /* Kop Header UIS */
 .ka-kop-header {
   background: linear-gradient(135deg, #034e1c 0%, #046B26 60%, #0a7d30 100%);
-  border-bottom: 4px solid #FED802;
-  padding: 20px 28px;
+  border-bottom: 5px solid #FED802;
+  padding: 32px 36px;
+  min-height: 136px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   color: #ffffff;
 }
 .ka-kop-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
 }
 .ka-kop-logo {
-  width: 58px;
-  height: 58px;
+  width: 82px;
+  height: 82px;
   object-fit: contain;
   background: #ffffff;
-  padding: 5px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 .ka-kop-univ-sub {
   font-size: 11px;
@@ -279,36 +280,37 @@
 }
 .ka-kop-univ-name {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 22px;
+  font-size: clamp(22px, 2.4vw, 28px);
   font-weight: 800;
   letter-spacing: 0.5px;
   color: #ffffff;
   line-height: 1.15;
 }
 .ka-kop-univ-city {
-  font-size: 10px;
-  letter-spacing: 1.4px;
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 4px;
 }
 .ka-kop-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(20px, 2.5vw, 28px);
+  font-size: clamp(24px, 2.8vw, 32px);
   font-weight: 800;
   color: #FED802;
   letter-spacing: 0.8px;
   line-height: 1.1;
 }
 .ka-kop-sub {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: 0.5px;
-  margin-top: 3px;
+  margin-top: 5px;
 }
 .ka-kop-address {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.82);
-  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 3px;
 }
 
 /* Sub Toolbar (2 Baris Persis Acuan) */
@@ -1592,12 +1594,12 @@ async function downloadKalenderPosterPdf() {
     exportRoot = document.createElement('div');
     exportRoot.style.cssText = 'position:fixed;left:-99999px;top:0;width:1240px;background:#ffffff;z-index:-1;font-family:"Plus Jakarta Sans",sans-serif;';
     exportRoot.innerHTML = `
-      <div style="background:linear-gradient(135deg,#034e1c 0%,#046B26 60%,#0a7d30 100%);border-bottom:5px solid #FED802;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;color:#ffffff;">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:56px;height:56px;object-fit:contain;background:#ffffff;padding:5px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+      <div style="background:linear-gradient(135deg,#034e1c 0%,#046B26 60%,#0a7d30 100%);border-bottom:5px solid #FED802;padding:26px 32px;display:flex;align-items:center;justify-content:space-between;color:#ffffff;">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:76px;height:76px;object-fit:contain;background:#ffffff;padding:6px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.22);">
           <div>
-            <div style="font-size:21px;font-weight:800;color:#ffffff;line-height:1.15;letter-spacing:0.4px;">UNIVERSITAS IBNU SINA</div>
-            <div style="font-size:10.5px;letter-spacing:1.3px;color:rgba(255,255,255,0.85);margin-top:3px;">BATAM · KEPULAUAN RIAU</div>
+            <div style="font-size:25px;font-weight:800;color:#ffffff;line-height:1.15;letter-spacing:0.4px;">UNIVERSITAS IBNU SINA</div>
+            <div style="font-size:11.5px;letter-spacing:1.5px;color:rgba(255,255,255,0.88);margin-top:4px;">BATAM · KEPULAUAN RIAU</div>
           </div>
         </div>
         <div style="text-align:right;">
