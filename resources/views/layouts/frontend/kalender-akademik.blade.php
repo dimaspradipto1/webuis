@@ -853,17 +853,17 @@
 <script>
 const rawAgendaData = @json($agendaItems);
 
-// Palet solid kontras tinggi (cerah & gelap tegas, tanpa warna pastel pudar)
+// Palet 9 warna dengan karakter berbeda dan kontras yang jelas
 const categoryConfigs = {
-  'Perkuliahan':    { bg: '#FFD600', solidBg: '#FFD600', text: '#0F172A', badgeBg: '#CA8A04', label: 'Perkuliahan Aktif' },
-  'Registrasi':     { bg: '#1D4ED8', solidBg: '#1D4ED8', text: '#FFFFFF', badgeBg: '#1D4ED8', label: 'Registrasi & KRS' },
-  'Ujian':          { bg: '#EA580C', solidBg: '#EA580C', text: '#FFFFFF', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
-  'UjianSusulan':   { bg: '#D9009F', solidBg: '#D9009F', text: '#FFFFFF', badgeBg: '#D9009F', label: 'UTS / UAS Susulan' },
-  'SemesterAntara': { bg: '#5B21FF', solidBg: '#5B21FF', text: '#FFFFFF', badgeBg: '#5B21FF', label: 'Semester Antara' },
-  'Wisuda':         { bg: '#4C1D95', solidBg: '#4C1D95', text: '#FFFFFF', badgeBg: '#4C1D95', label: 'Wisuda / Yudisium' },
-  'Akademik':       { bg: '#0F766E', solidBg: '#0F766E', text: '#FFFFFF', badgeBg: '#0F766E', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan':  { bg: '#0369A1', solidBg: '#0369A1', text: '#FFFFFF', badgeBg: '#0369A1', label: 'Kemahasiswaan' },
-  'Libur':          { bg: '#DC2626', solidBg: '#DC2626', text: '#FFFFFF', badgeBg: '#DC2626', label: 'Libur / Cuti' }
+  'Perkuliahan':    { bg: '#F9C74F', solidBg: '#F9C74F', text: '#0F172A', badgeBg: '#D99B00', label: 'Perkuliahan Aktif' },
+  'Registrasi':     { bg: '#4361EE', solidBg: '#4361EE', text: '#FFFFFF', badgeBg: '#4361EE', label: 'Registrasi & KRS' },
+  'Ujian':          { bg: '#F3722C', solidBg: '#F3722C', text: '#FFFFFF', badgeBg: '#F3722C', label: 'Ujian (UTS / UAS)' },
+  'UjianSusulan':   { bg: '#F72585', solidBg: '#F72585', text: '#FFFFFF', badgeBg: '#F72585', label: 'UTS / UAS Susulan' },
+  'SemesterAntara': { bg: '#8338EC', solidBg: '#8338EC', text: '#FFFFFF', badgeBg: '#8338EC', label: 'Semester Antara' },
+  'Wisuda':         { bg: '#3A0CA3', solidBg: '#3A0CA3', text: '#FFFFFF', badgeBg: '#3A0CA3', label: 'Wisuda / Yudisium' },
+  'Akademik':       { bg: '#2A9D8F', solidBg: '#2A9D8F', text: '#FFFFFF', badgeBg: '#2A9D8F', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan':  { bg: '#168AAD', solidBg: '#168AAD', text: '#FFFFFF', badgeBg: '#168AAD', label: 'Kemahasiswaan' },
+  'Libur':          { bg: '#E63946', solidBg: '#E63946', text: '#FFFFFF', badgeBg: '#E63946', label: 'Libur / Cuti' }
 };
 
 function resolveEventCategory(ev) {
@@ -1170,7 +1170,7 @@ function renderKeteranganCards() {
       const conf = categoryConfigs[key];
       if (!conf) return '';
       const swatchStyle = key === 'Libur'
-        ? 'background-color:#DC2626;'
+        ? 'background-color:#E63946;'
         : (conf.bg.includes('gradient') ? `background:${conf.bg};` : `background-color:${conf.bg};`);
       const innerIcon = key === 'Wisuda'
         ? '<i class="bi bi-mortarboard-fill" style="font-size:13px;color:#FED802;"></i>'
@@ -1233,7 +1233,7 @@ function renderKeteranganCards() {
       return `<li onclick="openKaDateModal('${safeKey}')"><strong>${ev.kegiatan}</strong> &rarr; ${rangeStr}</li>`;
     }).join('');
 
-    const titleIcon = catKey === 'Wisuda' ? '<i class="bi bi-mortarboard-fill me-1" style="color:#7C3AED;"></i>' : '';
+    const titleIcon = catKey === 'Wisuda' ? '<i class="bi bi-mortarboard-fill me-1" style="color:#3A0CA3;"></i>' : '';
     const col = document.createElement('div');
     col.className = 'col-12 col-md-6';
     col.innerHTML = `
@@ -1557,7 +1557,7 @@ async function downloadKalenderPosterPdf() {
     const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'UjianSusulan', 'SemesterAntara', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
     const legendHtml = legendOrder.map(key => {
       const conf = categoryConfigs[key];
-      const swStyle = key === 'Libur' ? 'background-color:#DC2626;' : `background-color:${conf.solidBg || conf.bg};`;
+      const swStyle = key === 'Libur' ? 'background-color:#E63946;' : `background-color:${conf.solidBg || conf.bg};`;
       const icon = key === 'Wisuda' ? '<i class="bi bi-mortarboard-fill" style="font-size:11px;color:#FED802;"></i>' : '';
       return `<div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#1e293b;margin-bottom:6px;">
         <span style="width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.15);flex-shrink:0;${swStyle}">${icon}</span>
