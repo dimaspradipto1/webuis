@@ -1524,28 +1524,35 @@ async function downloadKalenderPosterPdf() {
     const today = new Date();
     const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
-    const allTwelveMonths = [
-      { year: selectedStartYear, month: 8, orderNum: '01' },
-      { year: selectedStartYear, month: 9, orderNum: '02' },
-      { year: selectedStartYear, month: 10, orderNum: '03' },
-      { year: selectedStartYear, month: 11, orderNum: '04' },
-      { year: selectedStartYear + 1, month: 0, orderNum: '05' },
-      { year: selectedStartYear + 1, month: 1, orderNum: '06' },
-      { year: selectedStartYear + 1, month: 2, orderNum: '07' },
-      { year: selectedStartYear + 1, month: 3, orderNum: '08' },
-      { year: selectedStartYear + 1, month: 4, orderNum: '09' },
-      { year: selectedStartYear + 1, month: 5, orderNum: '10' },
-      { year: selectedStartYear + 1, month: 6, orderNum: '11' },
-      { year: selectedStartYear + 1, month: 7, orderNum: '12' },
-    ];
+    const isGenap = selectedSemester === 'genap';
+    const semesterLabel = isGenap ? 'SEMESTER GENAP (MARET - AGUSTUS)' : 'SEMESTER GANJIL (SEPTEMBER - FEBRUARI)';
+    const semesterSlug = isGenap ? 'Genap' : 'Ganjil';
 
-    const monthsHtml = allTwelveMonths
+    const targetMonths = isGenap
+      ? [
+          { year: selectedStartYear + 1, month: 2, orderNum: '07' },
+          { year: selectedStartYear + 1, month: 3, orderNum: '08' },
+          { year: selectedStartYear + 1, month: 4, orderNum: '09' },
+          { year: selectedStartYear + 1, month: 5, orderNum: '10' },
+          { year: selectedStartYear + 1, month: 6, orderNum: '11' },
+          { year: selectedStartYear + 1, month: 7, orderNum: '12' },
+        ]
+      : [
+          { year: selectedStartYear, month: 8, orderNum: '01' },
+          { year: selectedStartYear, month: 9, orderNum: '02' },
+          { year: selectedStartYear, month: 10, orderNum: '03' },
+          { year: selectedStartYear, month: 11, orderNum: '04' },
+          { year: selectedStartYear + 1, month: 0, orderNum: '05' },
+          { year: selectedStartYear + 1, month: 1, orderNum: '06' },
+        ];
+
+    const monthsHtml = targetMonths
       .map(m => `<div>${buildMonthCardHtml(m.year, m.month, m.orderNum, events, todayKey)}</div>`)
       .join('');
 
-    // Siapkan blok keterangan 1 tahun penuh (September - Agustus)
-    const startBound = `${selectedStartYear}-09-01`;
-    const endBound = `${selectedStartYear + 1}-08-31`;
+    // Siapkan blok keterangan sesuai semester yang sedang aktif (Ganjil / Genap)
+    const startBound = isGenap ? `${selectedStartYear + 1}-03-01` : `${selectedStartYear}-09-01`;
+    const endBound = isGenap ? `${selectedStartYear + 1}-08-31` : `${selectedStartYear + 1}-02-29`;
     const yearEvents = events
       .filter(ev => {
         const s = ev.tanggal_mulai || '';
@@ -1600,8 +1607,8 @@ async function downloadKalenderPosterPdf() {
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:26px;font-weight:900;color:#FED802;letter-spacing:0.6px;line-height:1.1;">KALENDER AKADEMIK T.A. ${selectedStartYear}-${selectedStartYear + 1}</div>
-          <div style="font-size:12px;font-weight:700;color:#ffffff;margin-top:3px;">SARJANA (S1) &amp; PASCASARJANA (S2) — KAMPUSNYA PROFESIONAL MUDA</div>
+          <div style="font-size:25px;font-weight:900;color:#FED802;letter-spacing:0.6px;line-height:1.1;">KALENDER AKADEMIK T.A. ${selectedStartYear}-${selectedStartYear + 1}</div>
+          <div style="font-size:12px;font-weight:700;color:#ffffff;margin-top:4px;">${semesterLabel} — KAMPUSNYA PROFESIONAL MUDA</div>
           <div style="font-size:10.5px;color:rgba(255,255,255,0.85);margin-top:2px;">Jl. Teuku Umar, Lubuk Baja, Kota Batam, Kepulauan Riau · Website: uis.ac.id · Email: info@uis.ac.id</div>
         </div>
       </div>
@@ -1652,7 +1659,7 @@ async function downloadKalenderPosterPdf() {
       format: [pdfWidth, pdfHeight],
     });
     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-    pdf.save(`Kalender-Akademik-UIS-${selectedStartYear}-${selectedStartYear + 1}.pdf`);
+    pdf.save(`Kalender-Akademik-UIS-${semesterSlug}-${selectedStartYear}-${selectedStartYear + 1}.pdf`);
   } catch (err) {
     console.error('Download poster kalender gagal:', err);
     window.print();
