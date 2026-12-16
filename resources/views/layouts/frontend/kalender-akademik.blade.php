@@ -856,14 +856,24 @@ const rawAgendaData = @json($agendaItems);
 
 // Palet solid kontras tinggi (cerah & gelap tegas, tanpa warna pastel pudar)
 const categoryConfigs = {
-  'Perkuliahan':   { bg: '#FFD600', solidBg: '#FFD600', text: '#0F172A', badgeBg: '#CA8A04', label: 'Perkuliahan Aktif' },
-  'Registrasi':    { bg: '#1D4ED8', solidBg: '#1D4ED8', text: '#FFFFFF', badgeBg: '#1D4ED8', label: 'Registrasi & KRS' },
-  'Ujian':         { bg: '#EA580C', solidBg: '#EA580C', text: '#FFFFFF', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
-  'Wisuda':        { bg: '#5B21B6', solidBg: '#5B21B6', text: '#FFFFFF', badgeBg: '#5B21B6', label: 'Wisuda / Yudisium' },
-  'Akademik':      { bg: '#0F766E', solidBg: '#0F766E', text: '#FFFFFF', badgeBg: '#0F766E', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan': { bg: '#BE185D', solidBg: '#BE185D', text: '#FFFFFF', badgeBg: '#BE185D', label: 'Kemahasiswaan' },
-  'Libur':         { bg: '#DC2626', solidBg: '#DC2626', text: '#FFFFFF', badgeBg: '#DC2626', label: 'Libur / Cuti' }
+  'Perkuliahan':    { bg: '#FFD600', solidBg: '#FFD600', text: '#0F172A', badgeBg: '#CA8A04', label: 'Perkuliahan Aktif' },
+  'Registrasi':     { bg: '#1D4ED8', solidBg: '#1D4ED8', text: '#FFFFFF', badgeBg: '#1D4ED8', label: 'Registrasi & KRS' },
+  'Ujian':          { bg: '#EA580C', solidBg: '#EA580C', text: '#FFFFFF', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
+  'UjianSusulan':   { bg: '#D9009F', solidBg: '#D9009F', text: '#FFFFFF', badgeBg: '#D9009F', label: 'UTS / UAS Susulan' },
+  'SemesterAntara': { bg: '#5B21FF', solidBg: '#5B21FF', text: '#FFFFFF', badgeBg: '#5B21FF', label: 'Semester Antara' },
+  'Wisuda':         { bg: '#4C1D95', solidBg: '#4C1D95', text: '#FFFFFF', badgeBg: '#4C1D95', label: 'Wisuda / Yudisium' },
+  'Akademik':       { bg: '#0F766E', solidBg: '#0F766E', text: '#FFFFFF', badgeBg: '#0F766E', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan':  { bg: '#0369A1', solidBg: '#0369A1', text: '#FFFFFF', badgeBg: '#0369A1', label: 'Kemahasiswaan' },
+  'Libur':          { bg: '#DC2626', solidBg: '#DC2626', text: '#FFFFFF', badgeBg: '#DC2626', label: 'Libur / Cuti' }
 };
+
+function resolveEventCategory(ev) {
+  const title = (ev && ev.kegiatan ? ev.kegiatan : '').toLowerCase();
+  if (title.includes('susulan')) return 'UjianSusulan';
+  if (title.includes('semester antara')) return 'SemesterAntara';
+  if (title.includes('wisuda') || title.includes('yudisium')) return 'Wisuda';
+  return (ev && categoryConfigs[ev.kategori]) ? ev.kategori : 'Akademik';
+}
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -899,7 +909,7 @@ function formatIdDate(dateStr) {
 
 function getFilteredEvents() {
   return (rawAgendaData || []).filter(ev => {
-    const cat = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+    const cat = resolveEventCategory(ev);
     return activeCategories.has(cat);
   });
 }
@@ -1069,11 +1079,13 @@ function renderTwelveMonths() {
         // Pertahankan ritme warna weekend (Minggu putih-merah, Sabtu merah-putih) seperti acuan AMIKOM
         // kecuali untuk agenda khusus 1 hari / Wisuda
         if (!isWeekend || isSingleDaySpecial || hasWisuda) {
-          const conf1 = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
-          if (sortedDayEvents.length > 1 && sortedDayEvents[1].kategori !== primaryEv.kategori) {
-            const conf2 = categoryConfigs[sortedDayEvents[1].kategori] || categoryConfigs['Akademik'];
-            const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFE066');
-            const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#FB923C');
+          const cat1 = resolveEventCategory(primaryEv);
+          const conf1 = categoryConfigs[cat1] || categoryConfigs['Akademik'];
+          const cat2 = sortedDayEvents.length > 1 ? resolveEventCategory(sortedDayEvents[1]) : null;
+          if (cat2 && cat2 !== cat1) {
+            const conf2 = categoryConfigs[cat2] || categoryConfigs['Akademik'];
+            const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFD600');
+            const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#EA580C');
             styleAttr = `style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%);color:${conf1.text};"`;
           } else {
             const bgProp = conf1.bg.includes('gradient') ? `background:${conf1.bg}` : `background-color:${conf1.bg}`;
@@ -1154,12 +1166,12 @@ function renderTwelveMonths() {
 function renderKeteranganCards() {
   const legendBox = document.getElementById('kaColorLegendList');
   if (legendBox) {
-    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'UjianSusulan', 'SemesterAntara', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
     legendBox.innerHTML = legendOrder.map(key => {
       const conf = categoryConfigs[key];
       if (!conf) return '';
       const swatchStyle = key === 'Libur'
-        ? 'background-color:#EF4444;'
+        ? 'background-color:#DC2626;'
         : (conf.bg.includes('gradient') ? `background:${conf.bg};` : `background-color:${conf.bg};`);
       const innerIcon = key === 'Wisuda'
         ? '<i class="bi bi-mortarboard-fill" style="font-size:13px;color:#FED802;"></i>'
@@ -1193,12 +1205,12 @@ function renderKeteranganCards() {
     })
     .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
 
-  const categoryOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+  const categoryOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'UjianSusulan', 'SemesterAntara', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
   const grouped = {};
   categoryOrder.forEach(k => { grouped[k] = []; });
 
   events.forEach(ev => {
-    const key = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+    const key = resolveEventCategory(ev);
     if (!grouped[key]) grouped[key] = [];
     grouped[key].push(ev);
   });
@@ -1269,7 +1281,7 @@ function renderScheduleTable() {
   }
 
   tbody.innerHTML = events.map((ev, i) => {
-    const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
+    const conf = categoryConfigs[resolveEventCategory(ev)] || categoryConfigs['Akademik'];
     const tgl = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
       ? `${formatIdDate(ev.tanggal_mulai)} – ${formatIdDate(ev.tanggal_selesai)}`
       : formatIdDate(ev.tanggal_mulai);
@@ -1298,7 +1310,7 @@ function openKaDateModal(dateKey) {
 
   if (bodyEl) {
     bodyEl.innerHTML = events.map(ev => {
-      const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
+      const conf = categoryConfigs[resolveEventCategory(ev)] || categoryConfigs['Akademik'];
       const rangeText = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
         ? `${formatIdDate(ev.tanggal_mulai)} – ${formatIdDate(ev.tanggal_selesai)}`
         : formatIdDate(ev.tanggal_mulai);
@@ -1424,11 +1436,13 @@ function buildMonthCardHtml(year, month, orderNum, events, todayKey) {
         || primaryEv.kategori === 'Libur';
 
       if (!isWeekend || isSingleDaySpecial || hasWisuda) {
-        const conf1 = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
-        if (sortedDayEvents.length > 1 && sortedDayEvents[1].kategori !== primaryEv.kategori) {
-          const conf2 = categoryConfigs[sortedDayEvents[1].kategori] || categoryConfigs['Akademik'];
-          const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFE066');
-          const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#FB923C');
+        const cat1 = resolveEventCategory(primaryEv);
+        const conf1 = categoryConfigs[cat1] || categoryConfigs['Akademik'];
+        const cat2 = sortedDayEvents.length > 1 ? resolveEventCategory(sortedDayEvents[1]) : null;
+        if (cat2 && cat2 !== cat1) {
+          const conf2 = categoryConfigs[cat2] || categoryConfigs['Akademik'];
+          const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFD600');
+          const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#EA580C');
           styleAttr = `style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%);color:${conf1.text};"`;
         } else {
           const bgProp = conf1.bg.includes('gradient') ? `background:${conf1.bg}` : `background-color:${conf1.bg}`;
@@ -1541,10 +1555,10 @@ async function downloadKalenderPosterPdf() {
       })
       .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
 
-    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'UjianSusulan', 'SemesterAntara', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
     const legendHtml = legendOrder.map(key => {
       const conf = categoryConfigs[key];
-      const swStyle = key === 'Libur' ? 'background-color:#EF4444;' : `background-color:${conf.solidBg || conf.bg};`;
+      const swStyle = key === 'Libur' ? 'background-color:#DC2626;' : `background-color:${conf.solidBg || conf.bg};`;
       const icon = key === 'Wisuda' ? '<i class="bi bi-mortarboard-fill" style="font-size:11px;color:#FED802;"></i>' : '';
       return `<div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#1e293b;margin-bottom:6px;">
         <span style="width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.15);flex-shrink:0;${swStyle}">${icon}</span>
@@ -1555,7 +1569,7 @@ async function downloadKalenderPosterPdf() {
     const grouped = {};
     legendOrder.forEach(k => { grouped[k] = []; });
     yearEvents.forEach(ev => {
-      const k = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+      const k = resolveEventCategory(ev);
       grouped[k].push(ev);
     });
 
