@@ -153,45 +153,60 @@ class AkademikController extends Controller
         }
 
         // Handle agenda_items for kalender
+        $parsedCount = 0;
         if ($tipe === 'kalender') {
             $parsedEvents = [];
+            $shouldAutoParse = $request->hasFile('file_dokumen') && $request->boolean('auto_parse_file', true);
 
-            // Jika ada file dokumen diunggah, otomatis baca konten berkas untuk ditempatkan ke dalam kalender
-            if ($request->hasFile('file_dokumen')) {
+            // Jika ada file dokumen baru diunggah & opsi auto-baca aktif, ekstrak jadwal dari file
+            if ($shouldAutoParse) {
                 try {
                     $parser = app(\App\Services\KalenderParserService::class);
                     $parsedEvents = $parser->parseFile(
                         $request->file('file_dokumen')->getRealPath(),
                         $request->file('file_dokumen')->getClientOriginalName()
                     );
-                    if (!empty($parsedEvents)) {
+                    if (! empty($parsedEvents)) {
                         $validated['agenda_items'] = $parsedEvents;
+                        $parsedCount = count($parsedEvents);
                     }
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Kalender parse file error: ' . $e->getMessage());
                 }
             }
 
-            // HANYA jika tidak ada file dokumen baru yang diunggah, simpan perubahan dari tabel formulir admin
+            // Simpan perubahan edit manual dari tabel admin jika tidak melakukan auto-impor dari file baru
             if (empty($parsedEvents)) {
+                $allowedCategories = [
+                    'Perkuliahan', 'Registrasi', 'Ujian', 'UjianSusulan',
+                    'SemesterAntara', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur',
+                ];
+
                 if ($request->has('agenda_items') && is_array($request->input('agenda_items'))) {
                     $filteredItems = [];
                     foreach ($request->input('agenda_items') as $agenda) {
-                        if (!empty($agenda['kegiatan']) || !empty($agenda['tanggal_mulai'])) {
+                        if (! empty($agenda['kegiatan']) || ! empty($agenda['tanggal_mulai'])) {
+                            $kat = trim((string) ($agenda['kategori'] ?? 'Akademik'));
+                            if (! in_array($kat, $allowedCategories, true)) {
+                                $kat = 'Akademik';
+                            }
+
                             $filteredItems[] = [
-                                'semester' => trim($agenda['semester'] ?? 'Ganjil'),
-                                'kegiatan' => trim($agenda['kegiatan'] ?? ''),
-                                'tanggal_mulai' => trim($agenda['tanggal_mulai'] ?? ''),
-                                'tanggal_selesai' => !empty($agenda['tanggal_selesai']) ? trim($agenda['tanggal_selesai']) : trim($agenda['tanggal_mulai'] ?? ''),
-                                'kategori' => trim($agenda['kategori'] ?? 'Akademik'),
-                                'keterangan' => trim($agenda['keterangan'] ?? ''),
+                                'semester' => trim((string) ($agenda['semester'] ?? 'Ganjil')),
+                                'kegiatan' => trim((string) ($agenda['kegiatan'] ?? '')),
+                                'tanggal_mulai' => trim((string) ($agenda['tanggal_mulai'] ?? '')),
+                                'tanggal_selesai' => ! empty($agenda['tanggal_selesai'])
+                                    ? trim((string) $agenda['tanggal_selesai'])
+                                    : trim((string) ($agenda['tanggal_mulai'] ?? '')),
+                                'kategori' => $kat,
+                                'keterangan' => trim((string) ($agenda['keterangan'] ?? '')),
                                 'is_active' => isset($agenda['is_active']) && ($agenda['is_active'] === '1' || $agenda['is_active'] === 1 || $agenda['is_active'] === true),
                             ];
                         }
                     }
                     $validated['agenda_items'] = $filteredItems;
                 } elseif ($request->has('agenda_items_json')) {
-                    $decoded = json_decode($request->input('agenda_items_json'), true);
+                    $decoded = json_decode((string) $request->input('agenda_items_json'), true);
                     if (is_array($decoded)) {
                         $validated['agenda_items'] = $decoded;
                     }
@@ -209,9 +224,13 @@ class AkademikController extends Controller
             default => 'akademik.kurikulum',
         };
 
+        $successMsg = $parsedCount > 0
+            ? "Kalender Akademik diperbarui & {$parsedCount} agenda berhasil dibaca otomatis dari berkas!"
+            : "Pengaturan data {$this->defaults[$tipe]['judul']} berhasil diperbarui!";
+
         return redirect()
             ->route($routeName)
-            ->with('success', "Pengaturan data {$this->defaults[$tipe]['judul']} berhasil diperbarui!");
+            ->with('success', $successMsg);
     }
 
     /**

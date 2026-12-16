@@ -100,33 +100,56 @@
                         {{-- Upload Dokumen & Banner --}}
                         <div class="row g-4 mb-4">
                             {{-- Dokumen PDF/Doc/Spreadsheet --}}
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-4" style="background: #faf7fc; border: 1px solid #ebdcf5;">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="{{ $tipe === 'kalender' ? 'col-12' : 'col-md-6' }}">
+                                <div class="p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                         <h6 class="fw-bold text-dark mb-0">
-                                            <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> File Berkas Kalender (PDF / XLS / CSV)
+                                            <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>
+                                            {{ $tipe === 'kalender' ? 'File Berkas Kalender (PDF / Word / Excel / CSV)' : 'File Dokumen Unduhan' }}
                                         </h6>
                                         @if($tipe === 'kalender')
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">Auto-Read Konten</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">Auto-Read &amp; Edit Manual</span>
+                                                <a href="{{ route('homepage.kalender-akademik') }}" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold shadow-none">
+                                                    <i class="bi bi-box-arrow-up-right me-1"></i> Lihat di Frontend
+                                                </a>
+                                            </div>
                                         @endif
                                     </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="file_nama" class="form-label fw-semibold small text-dark">Nama Label File / Judul SK</label>
-                                        <input type="text" id="file_nama" name="file_nama" class="form-control rounded-3" value="{{ old('file_nama', $item->file_nama) }}" placeholder="Contoh: SK Kalender Akademik UIS TA 2026-2027.pdf">
-                                    </div>
 
-                                    <div class="mb-2">
-                                        <label for="file_dokumen" class="form-label fw-semibold small text-dark">Upload Berkas Kalender Baru</label>
-                                        <input type="file" id="file_dokumen" name="file_dokumen" class="form-control rounded-3 @error('file_dokumen') is-invalid @enderror" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.zip,.rar">
-                                        <div class="form-text small text-muted">
-                                            @if($tipe === 'kalender')
-                                                <i class="bi bi-info-circle text-primary me-1"></i>Format: PDF, XLS, XLSX, CSV. <strong>Sistem otomatis membaca tanggal dan nama agenda dari berkas untuk ditempatkan ke kalender.</strong>
-                                            @else
-                                                Format: PDF, DOC, DOCX, XLS (Maks. 100MB).
-                                            @endif
+                                    <div class="row g-3">
+                                        <div class="{{ $tipe === 'kalender' ? 'col-md-6' : 'col-12' }}">
+                                            <label for="file_nama" class="form-label fw-semibold small text-dark">Nama Label File / Judul SK (Tampil di Daftar PDF Terbaru)</label>
+                                            <input type="text" id="file_nama" name="file_nama" class="form-control rounded-3" value="{{ old('file_nama', $item->file_nama) }}" placeholder="Contoh: SK Penetapan Kalender Akademik UIS TA 2026/2027">
+                                        </div>
+
+                                        <div class="{{ $tipe === 'kalender' ? 'col-md-6' : 'col-12' }}">
+                                            <label for="file_dokumen" class="form-label fw-semibold small text-dark">Upload Berkas Kalender Baru</label>
+                                            <input type="file" id="file_dokumen" name="file_dokumen" class="form-control rounded-3 @error('file_dokumen') is-invalid @enderror" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.zip,.rar">
+                                            <div class="form-text small text-muted">
+                                                @if($tipe === 'kalender')
+                                                    <i class="bi bi-info-circle text-success me-1"></i>Mendukung <strong>PDF, Word (.docx), Excel (.xlsx/.xls), dan CSV</strong>.
+                                                @else
+                                                    Format: PDF, DOC, DOCX, XLS (Maks. 100MB).
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
+
+                                    @if($tipe === 'kalender')
+                                        <div class="mt-3 p-2.5 bg-white rounded-3 border">
+                                            <div class="form-check form-switch mb-0">
+                                                <input type="hidden" name="auto_parse_file" value="0">
+                                                <input class="form-check-input" type="checkbox" role="switch" id="auto_parse_file" name="auto_parse_file" value="1" checked>
+                                                <label class="form-check-label small fw-semibold text-dark" for="auto_parse_file">
+                                                    Otomatis baca &amp; impor jadwal dari berkas baru yang diunggah ke tabel kalender di bawah
+                                                </label>
+                                            </div>
+                                            <div class="text-muted mt-1" style="font-size: 11.5px;">
+                                                Nonaktifkan opsi ini jika Anda hanya ingin mengganti lampiran PDF unduhan tanpa menimpa perubahan manual di tabel agenda di bawah.
+                                            </div>
+                                        </div>
+                                    @endif
 
                                     @if($item->file_dokumen)
                                         <div class="mt-3 p-2.5 bg-white rounded-3 border d-flex align-items-center justify-content-between shadow-xs">
@@ -134,7 +157,7 @@
                                                 <i class="bi bi-file-earmark-check-fill text-success fs-4"></i>
                                                 <div class="text-truncate">
                                                     <span class="small fw-bold text-dark text-truncate d-block">{{ $item->file_nama ?: 'Dokumen Terlampir' }}</span>
-                                                    <span class="text-muted" style="font-size: 11px;">Aktif sebagai berkas unduhan & acuan kalender</span>
+                                                    <span class="text-muted" style="font-size: 11px;">Aktif di bagian FILE PDF TERBARU &amp; dapat dibaca ulang ke kalender</span>
                                                 </div>
                                             </div>
                                             <div class="d-flex gap-1.5">
@@ -147,7 +170,8 @@
                                 </div>
                             </div>
 
-                            {{-- Gambar Banner / Cover --}}
+                            {{-- Gambar Banner / Cover (Khusus Kurikulum / Pedoman / Sistem) --}}
+                            @if($tipe !== 'kalender')
                             <div class="col-md-6">
                                 <div class="p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
@@ -171,6 +195,7 @@
                                     @endif
                                 </div>
                             </div>
+                            @endif
                         </div>
 
                         @if($tipe === 'kalender')
@@ -185,17 +210,31 @@
                             $countNonaktif = $countTotal - $countAktif;
                         @endphp
 
+                        @php
+                            $katColorMap = [
+                                'Perkuliahan'    => ['label' => 'Perkuliahan Aktif',  'hex' => '#F9C74F'],
+                                'Registrasi'     => ['label' => 'Registrasi & KRS',   'hex' => '#4361EE'],
+                                'Ujian'          => ['label' => 'Ujian (UTS / UAS)',  'hex' => '#F3722C'],
+                                'UjianSusulan'   => ['label' => 'UTS / UAS Susulan',  'hex' => '#F72585'],
+                                'SemesterAntara' => ['label' => 'Semester Antara',    'hex' => '#8338EC'],
+                                'Wisuda'         => ['label' => 'Wisuda / Yudisium',  'hex' => '#3A0CA3'],
+                                'Akademik'       => ['label' => 'Kegiatan Akademik',  'hex' => '#2A9D8F'],
+                                'Kemahasiswaan'  => ['label' => 'Kemahasiswaan',      'hex' => '#168AAD'],
+                                'Libur'          => ['label' => 'Libur / Cuti',       'hex' => '#E63946'],
+                            ];
+                        @endphp
+
                         <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #fbfdfc; border: 1px solid #d4edda !important;">
                             <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                                             <i class="bi bi-calendar-week-fill text-success"></i>
-                                            Linimasa Agenda Kalender (Otomatis Ditempatkan ke Kalender)
+                                            Linimasa Agenda Kalender (Sinkron 9 Warna Frontend)
                                         </h6>
                                     </div>
                                     <div class="small text-muted">
-                                        Agenda di bawah otomatis terisi saat berkas diunggah, dan dapat disesuaikan status <strong>Aktif / Nonaktif</strong> agar tampil rapi di frontend.
+                                        Anda dapat <strong>mengunggah berkas</strong> untuk impor otomatis atau <strong>edit manual langsung</strong> di tabel ini (status, semester, tanggal, dan 9 kategori warna sama persis dengan frontend).
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -208,7 +247,7 @@
                                     <span class="badge bg-secondary-subtle text-muted rounded-pill px-2.5 py-1 small fw-semibold">
                                         Nonaktif: <strong id="statNonaktifAgenda">{{ $countNonaktif }}</strong>
                                     </span>
-                                    
+
                                     @if($item->file_dokumen)
                                     <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="triggerSyncDokumen()" title="Baca ulang tanggal dan kegiatan dari berkas kalender terunggah">
                                         <i class="bi bi-arrow-repeat me-1"></i> Baca Ulang Berkas
@@ -220,6 +259,29 @@
                                     </button>
                                 </div>
                             </div>
+
+                            {{-- Panduan 9 Warna Frontend + Filter Semester & Pencarian Cepat --}}
+                            <div class="px-3 pt-3 pb-2 bg-white border-bottom">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    @foreach($katColorMap as $kKey => $kInfo)
+                                        <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded border bg-light" style="font-size: 11px; font-weight: 600;">
+                                            <span style="width:11px;height:11px;border-radius:3px;background:{{ $kInfo['hex'] }};display:inline-block;"></span>
+                                            <span>{{ $kInfo['label'] }}</span>
+                                        </span>
+                                    @endforeach
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Filter Semester Admin">
+                                        <button type="button" class="btn btn-success active fw-semibold admin-sem-btn" data-sem="all" onclick="filterAdminAgenda('all', this)">Semua</button>
+                                        <button type="button" class="btn btn-outline-secondary fw-semibold admin-sem-btn" data-sem="Ganjil" onclick="filterAdminAgenda('Ganjil', this)">Ganjil (Sept - Feb)</button>
+                                        <button type="button" class="btn btn-outline-secondary fw-semibold admin-sem-btn" data-sem="Genap" onclick="filterAdminAgenda('Genap', this)">Genap (Mar - Agt)</button>
+                                    </div>
+                                    <div style="min-width: 240px;">
+                                        <input type="search" id="adminAgendaSearch" class="form-control form-control-sm" placeholder="Cari nama kegiatan atau keterangan..." oninput="applyAdminAgendaFilters()">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="card-body p-3">
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered align-middle mb-0" id="tabelAgendaKalender">
@@ -230,7 +292,7 @@
                                                 <th>Nama Kegiatan Akademik</th>
                                                 <th style="width: 135px;">Tgl Mulai</th>
                                                 <th style="width: 135px;">Tgl Selesai</th>
-                                                <th style="width: 160px;">Kategori Warna</th>
+                                                <th style="width: 205px;">Kategori Warna</th>
                                                 <th>Keterangan / Lokasi</th>
                                                 <th class="text-center" style="width: 50px;">Aksi</th>
                                             </tr>
@@ -239,8 +301,10 @@
                                             @forelse($agendas as $i => $ag)
                                                 @php
                                                     $isRowActive = ($ag['is_active'] ?? true) == true;
+                                                    $rowKat = array_key_exists(($ag['kategori'] ?? ''), $katColorMap) ? $ag['kategori'] : 'Akademik';
+                                                    $rowHex = $katColorMap[$rowKat]['hex'];
                                                 @endphp
-                                                <tr class="{{ $isRowActive ? '' : 'table-light opacity-75' }}">
+                                                <tr class="{{ $isRowActive ? '' : 'table-light opacity-75' }}" data-semester="{{ $ag['semester'] ?? 'Ganjil' }}">
                                                     <td class="text-center">
                                                         <div class="form-check form-switch d-inline-block mb-0">
                                                             <input type="hidden" name="agenda_items[{{ $i }}][is_active]" value="0">
@@ -251,13 +315,13 @@
                                                         </div>
                                                     </td>
                                                     <td>
-                                                        <select name="agenda_items[{{ $i }}][semester]" class="form-select form-select-sm">
+                                                        <select name="agenda_items[{{ $i }}][semester]" class="form-select form-select-sm" onchange="this.closest('tr').setAttribute('data-semester', this.value)">
                                                             <option value="Ganjil" {{ ($ag['semester'] ?? '') === 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
                                                             <option value="Genap" {{ ($ag['semester'] ?? '') === 'Genap' ? 'selected' : '' }}>Genap</option>
                                                         </select>
                                                     </td>
                                                     <td>
-                                                        <input type="text" name="agenda_items[{{ $i }}][kegiatan]" class="form-control form-control-sm" value="{{ $ag['kegiatan'] ?? '' }}" placeholder="Contoh: Registrasi Ulang & KRS" required>
+                                                        <input type="text" name="agenda_items[{{ $i }}][kegiatan]" class="form-control form-control-sm agenda-kegiatan-input" value="{{ $ag['kegiatan'] ?? '' }}" placeholder="Contoh: Registrasi Ulang & KRS" required>
                                                     </td>
                                                     <td>
                                                         <input type="date" name="agenda_items[{{ $i }}][tanggal_mulai]" class="form-control form-control-sm" value="{{ $ag['tanggal_mulai'] ?? '' }}" required>
@@ -266,25 +330,17 @@
                                                         <input type="date" name="agenda_items[{{ $i }}][tanggal_selesai]" class="form-control form-control-sm" value="{{ $ag['tanggal_selesai'] ?? '' }}">
                                                     </td>
                                                     <td>
-                                                        <select name="agenda_items[{{ $i }}][kategori]" class="form-select form-select-sm">
-                                                            @php
-                                                                $katOptions = [
-                                                                    'Perkuliahan' => '🟢 Perkuliahan',
-                                                                    'Registrasi' => '🔵 Registrasi & KRS',
-                                                                    'Ujian' => '🟠 Ujian (UTS/UAS)',
-                                                                    'Libur' => '🔴 Libur Semester',
-                                                                    'Wisuda' => '🟣 Wisuda / Yudisium',
-                                                                    'Akademik' => '🔷 Kegiatan Akademik',
-                                                                    'Kemahasiswaan' => '🔶 Kemahasiswaan'
-                                                                ];
-                                                            @endphp
-                                                            @foreach($katOptions as $kVal => $kLabel)
-                                                                <option value="{{ $kVal }}" {{ ($ag['kategori'] ?? '') === $kVal ? 'selected' : '' }}>{{ $kLabel }}</option>
-                                                            @endforeach
-                                                        </select>
+                                                        <div class="d-flex align-items-center gap-1.5">
+                                                            <span class="kat-color-dot flex-shrink-0" style="width:16px;height:16px;border-radius:4px;background:{{ $rowHex }};border:1px solid rgba(0,0,0,0.18);"></span>
+                                                            <select name="agenda_items[{{ $i }}][kategori]" class="form-select form-select-sm" onchange="updateRowColorDot(this)">
+                                                                @foreach($katColorMap as $kVal => $kMeta)
+                                                                    <option value="{{ $kVal }}" {{ $rowKat === $kVal ? 'selected' : '' }}>{{ $kMeta['label'] }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
                                                     </td>
                                                     <td>
-                                                        <input type="text" name="agenda_items[{{ $i }}][keterangan]" class="form-control form-control-sm" value="{{ $ag['keterangan'] ?? '' }}" placeholder="Catatan / Info portal">
+                                                        <input type="text" name="agenda_items[{{ $i }}][keterangan]" class="form-control form-control-sm agenda-ket-input" value="{{ $ag['keterangan'] ?? '' }}" placeholder="Catatan / Info portal">
                                                     </td>
                                                     <td class="text-center">
                                                         <button type="button" class="btn btn-sm btn-outline-danger p-1 rounded-2" onclick="hapusBarisAgenda(this)" title="Hapus baris">
@@ -307,6 +363,51 @@
 
                         <script>
                         let agendaIndex = {{ count($agendas) }};
+                        let activeAdminSem = 'all';
+                        const adminKatColors = {
+                            'Perkuliahan': '#F9C74F',
+                            'Registrasi': '#4361EE',
+                            'Ujian': '#F3722C',
+                            'UjianSusulan': '#F72585',
+                            'SemesterAntara': '#8338EC',
+                            'Wisuda': '#3A0CA3',
+                            'Akademik': '#2A9D8F',
+                            'Kemahasiswaan': '#168AAD',
+                            'Libur': '#E63946'
+                        };
+
+                        function updateRowColorDot(selectEl) {
+                            const dot = selectEl.closest('td')?.querySelector('.kat-color-dot');
+                            if (dot) {
+                                dot.style.background = adminKatColors[selectEl.value] || '#2A9D8F';
+                            }
+                        }
+
+                        function filterAdminAgenda(sem, btn) {
+                            activeAdminSem = sem;
+                            document.querySelectorAll('.admin-sem-btn').forEach(b => {
+                                b.classList.remove('btn-success', 'active');
+                                b.classList.add('btn-outline-secondary');
+                            });
+                            if (btn) {
+                                btn.classList.remove('btn-outline-secondary');
+                                btn.classList.add('btn-success', 'active');
+                            }
+                            applyAdminAgendaFilters();
+                        }
+
+                        function applyAdminAgendaFilters() {
+                            const q = (document.getElementById('adminAgendaSearch')?.value || '').trim().toLowerCase();
+                            const rows = document.querySelectorAll('#tbodyAgenda tr:not(#emptyRowAgenda)');
+                            rows.forEach(tr => {
+                                const rowSem = tr.getAttribute('data-semester') || 'Ganjil';
+                                const keg = (tr.querySelector('.agenda-kegiatan-input')?.value || '').toLowerCase();
+                                const ket = (tr.querySelector('.agenda-ket-input')?.value || '').toLowerCase();
+                                const semMatch = activeAdminSem === 'all' || rowSem === activeAdminSem;
+                                const textMatch = q === '' || keg.includes(q) || ket.includes(q);
+                                tr.style.display = (semMatch && textMatch) ? '' : 'none';
+                            });
+                        }
 
                         function toggleRowActive(switchEl) {
                             const tr = switchEl.closest('tr');
@@ -347,8 +448,10 @@
                             const emptyRow = document.getElementById('emptyRowAgenda');
                             if (emptyRow) emptyRow.remove();
 
+                            const defaultSem = activeAdminSem === 'Genap' ? 'Genap' : 'Ganjil';
                             const tbody = document.getElementById('tbodyAgenda');
                             const tr = document.createElement('tr');
+                            tr.setAttribute('data-semester', defaultSem);
                             tr.innerHTML = `
                                 <td class="text-center">
                                     <div class="form-check form-switch d-inline-block mb-0">
@@ -358,13 +461,13 @@
                                     <div class="small fw-semibold status-row-label" style="font-size: 10px; color: #046B26;">Aktif</div>
                                 </td>
                                 <td>
-                                    <select name="agenda_items[${agendaIndex}][semester]" class="form-select form-select-sm">
-                                        <option value="Ganjil">Ganjil</option>
-                                        <option value="Genap">Genap</option>
+                                    <select name="agenda_items[${agendaIndex}][semester]" class="form-select form-select-sm" onchange="this.closest('tr').setAttribute('data-semester', this.value)">
+                                        <option value="Ganjil" ${defaultSem === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+                                        <option value="Genap" ${defaultSem === 'Genap' ? 'selected' : ''}>Genap</option>
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="text" name="agenda_items[${agendaIndex}][kegiatan]" class="form-control form-control-sm" placeholder="Nama kegiatan" required>
+                                    <input type="text" name="agenda_items[${agendaIndex}][kegiatan]" class="form-control form-control-sm agenda-kegiatan-input" placeholder="Nama kegiatan akademik" required>
                                 </td>
                                 <td>
                                     <input type="date" name="agenda_items[${agendaIndex}][tanggal_mulai]" class="form-control form-control-sm" required>
@@ -373,18 +476,23 @@
                                     <input type="date" name="agenda_items[${agendaIndex}][tanggal_selesai]" class="form-control form-control-sm">
                                 </td>
                                 <td>
-                                    <select name="agenda_items[${agendaIndex}][kategori]" class="form-select form-select-sm">
-                                        <option value="Perkuliahan">🟢 Perkuliahan</option>
-                                        <option value="Registrasi">🔵 Registrasi & KRS</option>
-                                        <option value="Ujian">🟠 Ujian (UTS/UAS)</option>
-                                        <option value="Libur">🔴 Libur Semester</option>
-                                        <option value="Wisuda">🟣 Wisuda / Yudisium</option>
-                                        <option value="Akademik" selected>🔷 Kegiatan Akademik</option>
-                                        <option value="Kemahasiswaan">🔶 Kemahasiswaan</option>
-                                    </select>
+                                    <div class="d-flex align-items-center gap-1.5">
+                                        <span class="kat-color-dot flex-shrink-0" style="width:16px;height:16px;border-radius:4px;background:#2A9D8F;border:1px solid rgba(0,0,0,0.18);"></span>
+                                        <select name="agenda_items[${agendaIndex}][kategori]" class="form-select form-select-sm" onchange="updateRowColorDot(this)">
+                                            <option value="Perkuliahan">Perkuliahan Aktif</option>
+                                            <option value="Registrasi">Registrasi & KRS</option>
+                                            <option value="Ujian">Ujian (UTS / UAS)</option>
+                                            <option value="UjianSusulan">UTS / UAS Susulan</option>
+                                            <option value="SemesterAntara">Semester Antara</option>
+                                            <option value="Wisuda">Wisuda / Yudisium</option>
+                                            <option value="Akademik" selected>Kegiatan Akademik</option>
+                                            <option value="Kemahasiswaan">Kemahasiswaan</option>
+                                            <option value="Libur">Libur / Cuti</option>
+                                        </select>
+                                    </div>
                                 </td>
                                 <td>
-                                    <input type="text" name="agenda_items[${agendaIndex}][keterangan]" class="form-control form-control-sm" placeholder="Catatan / Info portal">
+                                    <input type="text" name="agenda_items[${agendaIndex}][keterangan]" class="form-control form-control-sm agenda-ket-input" placeholder="Catatan / Info portal">
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-sm btn-outline-danger p-1 rounded-2" onclick="hapusBarisAgenda(this)" title="Hapus baris">
@@ -395,6 +503,7 @@
                             tbody.appendChild(tr);
                             agendaIndex++;
                             recountStats();
+                            tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }
 
                         function hapusBarisAgenda(btn) {

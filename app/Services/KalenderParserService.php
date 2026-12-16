@@ -378,20 +378,26 @@ class KalenderParserService
     {
         $keg = strtolower($kegiatan);
 
+        if (str_contains($keg, 'susulan')) {
+            return 'UjianSusulan';
+        }
+        if (str_contains($keg, 'semester antara')) {
+            return 'SemesterAntara';
+        }
+        if (str_contains($keg, 'wisuda') || str_contains($keg, 'yudisium')) {
+            return 'Wisuda';
+        }
+        if (str_contains($keg, 'libur') || str_contains($keg, 'cuti bersama') || str_contains($keg, 'hari raya') || str_contains($keg, 'natal')) {
+            return 'Libur';
+        }
+        if (str_contains($keg, 'uts') || str_contains($keg, 'uas') || str_contains($keg, 'ujian')) {
+            return 'Ujian';
+        }
         if (str_contains($keg, 'registrasi') || str_contains($keg, 'krs') || str_contains($keg, 'daftar ulang') || str_contains($keg, 'pembayaran') || str_contains($keg, 'cuti')) {
             return 'Registrasi';
         }
         if (str_contains($keg, 'kuliah') || str_contains($keg, 'tatap muka') || str_contains($keg, 'praktikum') || str_contains($keg, 'perkuliahan') || str_contains($keg, 'pbm')) {
             return 'Perkuliahan';
-        }
-        if (str_contains($keg, 'uts') || str_contains($keg, 'uas') || str_contains($keg, 'ujian')) {
-            return 'Ujian';
-        }
-        if (str_contains($keg, 'libur')) {
-            return 'Libur';
-        }
-        if (str_contains($keg, 'wisuda') || str_contains($keg, 'yudisium')) {
-            return 'Wisuda';
         }
         if (str_contains($keg, 'pkkmb') || str_contains($keg, 'mahasiswa baru') || str_contains($keg, 'kemahasiswaan') || str_contains($keg, 'ormawa') || str_contains($keg, 'gathering')) {
             return 'Kemahasiswaan';
