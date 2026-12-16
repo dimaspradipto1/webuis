@@ -27,8 +27,7 @@
         <div class="ka-kop-brand">
           <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo Universitas Ibnu Sina" class="ka-kop-logo">
           <div>
-            <div class="ka-kop-univ-sub">UNIVERSITAS</div>
-            <div class="ka-kop-univ-name">IBNU SINA</div>
+            <div class="ka-kop-univ-name">UNIVERSITAS IBNU SINA</div>
             <div class="ka-kop-univ-city">BATAM · KEPULAUAN RIAU</div>
           </div>
         </div>
@@ -1583,9 +1582,8 @@ async function downloadKalenderPosterPdf() {
         <div style="display:flex;align-items:center;gap:14px;">
           <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:56px;height:56px;object-fit:contain;background:#ffffff;padding:5px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.18);">
           <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#FED802;">UNIVERSITAS</div>
-            <div style="font-size:22px;font-weight:800;color:#ffffff;line-height:1.1;">IBNU SINA</div>
-            <div style="font-size:10px;letter-spacing:1.3px;color:rgba(255,255,255,0.85);">BATAM · KEPULAUAN RIAU</div>
+            <div style="font-size:21px;font-weight:800;color:#ffffff;line-height:1.15;letter-spacing:0.4px;">UNIVERSITAS IBNU SINA</div>
+            <div style="font-size:10.5px;letter-spacing:1.3px;color:rgba(255,255,255,0.85);margin-top:3px;">BATAM · KEPULAUAN RIAU</div>
           </div>
         </div>
         <div style="text-align:right;">
