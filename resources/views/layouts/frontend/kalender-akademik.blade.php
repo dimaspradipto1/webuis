@@ -919,8 +919,14 @@ function openKaDateModal(dateKey) {
   }
 
   const modalEl = document.getElementById('kaEventModal');
-  if (modalEl && window.bootstrap && window.bootstrap.Modal) {
-    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  if (modalEl) {
+    // Pastikan modal selalu menjadi anak langsung document.body agar tidak tertutup backdrop
+    if (modalEl.parentElement !== document.body) {
+      document.body.appendChild(modalEl);
+    }
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
   }
 }
 
