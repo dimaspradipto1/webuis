@@ -852,14 +852,15 @@
 <script>
 const rawAgendaData = @json($agendaItems);
 
+// Palet ColorHunt modern: 7 warna berbeda tegas (tidak ada kuning kembar)
 const categoryConfigs = {
-  'Perkuliahan':   { bg: '#fef016', text: '#0f172a', badgeBg: '#ca8a04', label: 'Perkuliahan Aktif' },
-  'Registrasi':    { bg: '#bae6fd', text: '#0c4a6e', badgeBg: '#0284c7', label: 'Registrasi & KRS' },
-  'Ujian':         { bg: 'linear-gradient(135deg, #fef016 50%, #f97316 50%)', solidBg: '#f97316', text: '#0f172a', badgeBg: '#ea580c', label: 'Ujian (UTS / UAS)' },
-  'Libur':         { bg: '#ffffff', text: '#dc2626', badgeBg: '#dc2626', label: 'Libur / Cuti' },
-  'Wisuda':        { bg: '#6d28d9', text: '#ffffff', badgeBg: '#6d28d9', label: 'Wisuda / Yudisium' },
-  'Akademik':      { bg: '#fef08a', text: '#1e293b', badgeBg: '#046B26', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan': { bg: '#2563eb', text: '#ffffff', badgeBg: '#2563eb', label: 'Kemahasiswaan' }
+  'Perkuliahan':   { bg: '#FFE066', solidBg: '#FFE066', text: '#1E293B', badgeBg: '#D97706', label: 'Perkuliahan Aktif' },
+  'Registrasi':    { bg: '#7DD3FC', solidBg: '#7DD3FC', text: '#0C4A6E', badgeBg: '#0284C7', label: 'Registrasi & KRS' },
+  'Ujian':         { bg: '#FB923C', solidBg: '#FB923C', text: '#1E293B', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
+  'Wisuda':        { bg: '#7C3AED', solidBg: '#7C3AED', text: '#FFFFFF', badgeBg: '#7C3AED', label: 'Wisuda / Yudisium' },
+  'Akademik':      { bg: '#5EEAD4', solidBg: '#5EEAD4', text: '#134E4A', badgeBg: '#0D9488', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan': { bg: '#F472B6', solidBg: '#F472B6', text: '#FFFFFF', badgeBg: '#DB2777', label: 'Kemahasiswaan' },
+  'Libur':         { bg: '#FFFFFF', solidBg: '#EF4444', text: '#DC2626', badgeBg: '#DC2626', label: 'Libur / Cuti' }
 };
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
