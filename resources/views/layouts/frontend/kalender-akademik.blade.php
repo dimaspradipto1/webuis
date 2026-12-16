@@ -854,15 +854,15 @@
 <script>
 const rawAgendaData = @json($agendaItems);
 
-// Palet ColorHunt modern: 7 warna berbeda tegas (tidak ada kuning kembar)
+// Palet solid kontras tinggi (cerah & gelap tegas, tanpa warna pastel pudar)
 const categoryConfigs = {
-  'Perkuliahan':   { bg: '#FFE066', solidBg: '#FFE066', text: '#1E293B', badgeBg: '#D97706', label: 'Perkuliahan Aktif' },
-  'Registrasi':    { bg: '#7DD3FC', solidBg: '#7DD3FC', text: '#0C4A6E', badgeBg: '#0284C7', label: 'Registrasi & KRS' },
-  'Ujian':         { bg: '#FB923C', solidBg: '#FB923C', text: '#1E293B', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
-  'Wisuda':        { bg: '#7C3AED', solidBg: '#7C3AED', text: '#FFFFFF', badgeBg: '#7C3AED', label: 'Wisuda / Yudisium' },
-  'Akademik':      { bg: '#5EEAD4', solidBg: '#5EEAD4', text: '#134E4A', badgeBg: '#0D9488', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan': { bg: '#F472B6', solidBg: '#F472B6', text: '#FFFFFF', badgeBg: '#DB2777', label: 'Kemahasiswaan' },
-  'Libur':         { bg: '#FFFFFF', solidBg: '#EF4444', text: '#DC2626', badgeBg: '#DC2626', label: 'Libur / Cuti' }
+  'Perkuliahan':   { bg: '#FFD600', solidBg: '#FFD600', text: '#0F172A', badgeBg: '#CA8A04', label: 'Perkuliahan Aktif' },
+  'Registrasi':    { bg: '#1D4ED8', solidBg: '#1D4ED8', text: '#FFFFFF', badgeBg: '#1D4ED8', label: 'Registrasi & KRS' },
+  'Ujian':         { bg: '#EA580C', solidBg: '#EA580C', text: '#FFFFFF', badgeBg: '#EA580C', label: 'Ujian (UTS / UAS)' },
+  'Wisuda':        { bg: '#5B21B6', solidBg: '#5B21B6', text: '#FFFFFF', badgeBg: '#5B21B6', label: 'Wisuda / Yudisium' },
+  'Akademik':      { bg: '#0F766E', solidBg: '#0F766E', text: '#FFFFFF', badgeBg: '#0F766E', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan': { bg: '#BE185D', solidBg: '#BE185D', text: '#FFFFFF', badgeBg: '#BE185D', label: 'Kemahasiswaan' },
+  'Libur':         { bg: '#FFFFFF', solidBg: '#DC2626', text: '#DC2626', badgeBg: '#DC2626', label: 'Libur / Cuti' }
 };
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
