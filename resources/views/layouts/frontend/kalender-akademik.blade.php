@@ -863,7 +863,7 @@ const categoryConfigs = {
   'Wisuda':        { bg: '#5B21B6', solidBg: '#5B21B6', text: '#FFFFFF', badgeBg: '#5B21B6', label: 'Wisuda / Yudisium' },
   'Akademik':      { bg: '#0F766E', solidBg: '#0F766E', text: '#FFFFFF', badgeBg: '#0F766E', label: 'Kegiatan Akademik' },
   'Kemahasiswaan': { bg: '#BE185D', solidBg: '#BE185D', text: '#FFFFFF', badgeBg: '#BE185D', label: 'Kemahasiswaan' },
-  'Libur':         { bg: '#FFFFFF', solidBg: '#DC2626', text: '#DC2626', badgeBg: '#DC2626', label: 'Libur / Cuti' }
+  'Libur':         { bg: '#DC2626', solidBg: '#DC2626', text: '#FFFFFF', badgeBg: '#DC2626', label: 'Libur / Cuti' }
 };
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
