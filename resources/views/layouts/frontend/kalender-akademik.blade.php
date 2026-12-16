@@ -120,16 +120,14 @@
         </div>
       </div>
 
-      {{-- Tombol Cepat Mengambang (Print & Download PDF) di Pojok Kanan Bawah Frame --}}
+      {{-- Tombol Cepat Mengambang (Print & Download Poster Kalender 12 Bulan PDF) di Pojok Kanan Bawah Frame --}}
       <div class="ka-floating-actions no-print">
         <button type="button" class="ka-float-btn ka-float-print" onclick="window.print()" title="Cetak Kalender Akademik">
           <i class="bi bi-printer-fill"></i>
         </button>
-        @if($item->file_dokumen_url)
-          <a href="{{ $item->file_dokumen_url }}" target="_blank" rel="noopener noreferrer" class="ka-float-btn ka-float-download" title="Unduh Kalender Akademik (PDF)">
-            <i class="bi bi-download"></i>
-          </a>
-        @endif
+        <button type="button" id="btnDownloadPosterPdf" class="ka-float-btn ka-float-download" onclick="downloadKalenderPosterPdf()" title="Unduh Poster Kalender Akademik 12 Bulan (PDF)">
+          <i class="bi bi-download"></i>
+        </button>
       </div>
     </div>
 
@@ -851,6 +849,8 @@
 }
 </style>
 
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script>
 const rawAgendaData = @json($agendaItems);
 
@@ -1350,6 +1350,309 @@ function switchKaMode(mode) {
     if (pane) pane.classList.toggle('d-none', m !== mode);
     if (btn) btn.classList.toggle('active', m === mode);
   });
+}
+
+function buildMonthCardHtml(year, month, orderNum, events, todayKey) {
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevMonthDays = new Date(year, month, 0).getDate();
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  let daysHtml = '';
+  const monthEventsMap = new Map();
+
+  for (let cell = 0; cell < totalCells; cell++) {
+    let dayNum, cellYear = year, cellMonth = month, isOther = false;
+
+    if (cell < firstDay) {
+      dayNum = prevMonthDays - firstDay + cell + 1;
+      cellMonth = month - 1;
+      if (cellMonth < 0) { cellMonth = 11; cellYear = year - 1; }
+      isOther = true;
+    } else if (cell >= firstDay + daysInMonth) {
+      dayNum = cell - (firstDay + daysInMonth) + 1;
+      cellMonth = month + 1;
+      if (cellMonth > 11) { cellMonth = 0; cellYear = year + 1; }
+      isOther = true;
+    } else {
+      dayNum = cell - firstDay + 1;
+    }
+
+    const dateKey = formatDateKey(cellYear, cellMonth, dayNum);
+    const dayOfWeek = cell % 7;
+    const dayEvents = isOther ? [] : getEventsOnDate(dateKey, events);
+
+    dayEvents.forEach(ev => {
+      const uniqKey = `${ev.tanggal_mulai}|${ev.kegiatan}`;
+      if (!monthEventsMap.has(uniqKey)) monthEventsMap.set(uniqKey, ev);
+    });
+
+    let styleAttr = '';
+    let classes = ['ka-day-cell'];
+    if (isOther) classes.push('is-other-month');
+    if (dayOfWeek === 0) classes.push('is-sunday');
+    if (dayOfWeek === 6) classes.push('is-saturday');
+    if (!isOther && dateKey === todayKey) classes.push('is-today');
+
+    let multiDot = '';
+    let togaIcon = '';
+    let titleAttr = '';
+    let onclickAttr = '';
+
+    if (dayEvents.length > 0) {
+      classes.push('has-event');
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+      const sortedDayEvents = [...dayEvents].sort((a, b) => {
+        const spanA = (a.tanggal_selesai || a.tanggal_mulai || '') === (a.tanggal_mulai || '') ? 0 : 1;
+        const spanB = (b.tanggal_selesai || b.tanggal_mulai || '') === (b.tanggal_mulai || '') ? 0 : 1;
+        return spanA - spanB;
+      });
+
+      const hasWisuda = sortedDayEvents.some(ev => {
+        const cat = (ev.kategori || '').toLowerCase();
+        const title = (ev.kegiatan || '').toLowerCase();
+        return cat === 'wisuda' || title.includes('wisuda') || title.includes('yudisium');
+      });
+      if (hasWisuda) {
+        togaIcon = '<i class="bi bi-mortarboard-fill ka-day-toga-icon" aria-hidden="true"></i>';
+      }
+
+      const primaryEv = sortedDayEvents[0];
+      const isSingleDaySpecial = (primaryEv.tanggal_selesai || primaryEv.tanggal_mulai) === primaryEv.tanggal_mulai
+        || primaryEv.kategori === 'Wisuda'
+        || primaryEv.kategori === 'Libur';
+
+      if (!isWeekend || isSingleDaySpecial || hasWisuda) {
+        const conf1 = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
+        if (sortedDayEvents.length > 1 && sortedDayEvents[1].kategori !== primaryEv.kategori) {
+          const conf2 = categoryConfigs[sortedDayEvents[1].kategori] || categoryConfigs['Akademik'];
+          const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#FFE066');
+          const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#FB923C');
+          styleAttr = `style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%);color:${conf1.text};"`;
+        } else {
+          const bgProp = conf1.bg.includes('gradient') ? `background:${conf1.bg}` : `background-color:${conf1.bg}`;
+          styleAttr = `style="${bgProp};color:${conf1.text};"`;
+        }
+      }
+
+      titleAttr = `title="${sortedDayEvents.map(e => e.kegiatan).join(' · ').replace(/"/g, '&quot;')}"`;
+      onclickAttr = `onclick="openKaDateModal('${dateKey}')"`;
+      if (dayEvents.length > 1) {
+        multiDot = '<span class="ka-day-multi-dot"></span>';
+      }
+    }
+
+    daysHtml += `<div class="${classes.join(' ')}" ${styleAttr} ${titleAttr} ${onclickAttr}>${dayNum}${togaIcon}${multiDot}</div>`;
+  }
+
+  const holidayNotes = Array.from(monthEventsMap.values())
+    .filter(ev => {
+      const cat = (ev.kategori || '').toLowerCase();
+      const title = (ev.kegiatan || '').toLowerCase();
+      return cat === 'libur'
+        || title.includes('libur')
+        || title.includes('cuti bersama')
+        || title.includes('hari raya')
+        || title.includes('natal')
+        || title.includes('tahun baru')
+        || title.includes('idul')
+        || title.includes('nyepi')
+        || title.includes('waisak')
+        || title.includes('kemerdekaan');
+    })
+    .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+
+  let notesHtml = '';
+  if (holidayNotes.length > 0) {
+    notesHtml = `<div class="ka-month-notes">` + holidayNotes.map(ev => {
+      const startDay = parseInt((ev.tanggal_mulai || '').split('-')[2] || '1', 10);
+      const endStr = ev.tanggal_selesai || ev.tanggal_mulai;
+      const endDay = parseInt((endStr || '').split('-')[2] || startDay, 10);
+      const dateLabel = ev.tanggal_mulai === endStr
+        ? `${startDay} ${monthNamesId[month]}`
+        : `${startDay}–${endDay} ${monthNamesId[month]}`;
+      return `<div class="ka-note-item"><span><strong>${dateLabel}:</strong> ${ev.kegiatan}</span></div>`;
+    }).join('') + `</div>`;
+  }
+
+  return `
+    <div class="ka-month-card" style="padding:8px;">
+      <div class="ka-month-header" style="padding:0 2px 6px;">
+        <div class="ka-month-title-group">
+          <span class="ka-month-num-badge">${orderNum}</span>
+          <span class="ka-month-name" style="font-size:15px;">${monthNamesUpper[month]}</span>
+        </div>
+        <span class="ka-month-year" style="font-size:15px;">${year}</span>
+      </div>
+      <div class="ka-weekdays-row">${shortDays.map(d => `<div>${d}</div>`).join('')}</div>
+      <div class="ka-days-grid">${daysHtml}</div>
+      ${notesHtml}
+    </div>
+  `;
+}
+
+async function downloadKalenderPosterPdf() {
+  const btn = document.getElementById('btnDownloadPosterPdf');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+  }
+
+  let exportRoot = null;
+  try {
+    if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+      window.print();
+      return;
+    }
+
+    const events = getFilteredEvents();
+    const today = new Date();
+    const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const allTwelveMonths = [
+      { year: selectedStartYear, month: 8, orderNum: '01' },
+      { year: selectedStartYear, month: 9, orderNum: '02' },
+      { year: selectedStartYear, month: 10, orderNum: '03' },
+      { year: selectedStartYear, month: 11, orderNum: '04' },
+      { year: selectedStartYear + 1, month: 0, orderNum: '05' },
+      { year: selectedStartYear + 1, month: 1, orderNum: '06' },
+      { year: selectedStartYear + 1, month: 2, orderNum: '07' },
+      { year: selectedStartYear + 1, month: 3, orderNum: '08' },
+      { year: selectedStartYear + 1, month: 4, orderNum: '09' },
+      { year: selectedStartYear + 1, month: 5, orderNum: '10' },
+      { year: selectedStartYear + 1, month: 6, orderNum: '11' },
+      { year: selectedStartYear + 1, month: 7, orderNum: '12' },
+    ];
+
+    const monthsHtml = allTwelveMonths
+      .map(m => `<div>${buildMonthCardHtml(m.year, m.month, m.orderNum, events, todayKey)}</div>`)
+      .join('');
+
+    // Siapkan blok keterangan 1 tahun penuh (September - Agustus)
+    const startBound = `${selectedStartYear}-09-01`;
+    const endBound = `${selectedStartYear + 1}-08-31`;
+    const yearEvents = events
+      .filter(ev => {
+        const s = ev.tanggal_mulai || '';
+        const e = ev.tanggal_selesai || s;
+        return e >= startBound && s <= endBound;
+      })
+      .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+
+    const legendOrder = ['Perkuliahan', 'Registrasi', 'Ujian', 'Wisuda', 'Akademik', 'Kemahasiswaan', 'Libur'];
+    const legendHtml = legendOrder.map(key => {
+      const conf = categoryConfigs[key];
+      const swStyle = key === 'Libur' ? 'background-color:#EF4444;' : `background-color:${conf.solidBg || conf.bg};`;
+      const icon = key === 'Wisuda' ? '<i class="bi bi-mortarboard-fill" style="font-size:11px;color:#FED802;"></i>' : '';
+      return `<div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#1e293b;margin-bottom:6px;">
+        <span style="width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.15);flex-shrink:0;${swStyle}">${icon}</span>
+        <span>${conf.label}</span>
+      </div>`;
+    }).join('');
+
+    const grouped = {};
+    legendOrder.forEach(k => { grouped[k] = []; });
+    yearEvents.forEach(ev => {
+      const k = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+      grouped[k].push(ev);
+    });
+
+    const detailColsHtml = legendOrder
+      .filter(k => k !== 'Libur' && grouped[k].length > 0)
+      .map(k => {
+        const conf = categoryConfigs[k];
+        const items = grouped[k].map(ev => {
+          const r = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
+            ? `${formatIdDate(ev.tanggal_mulai)} - ${formatIdDate(ev.tanggal_selesai)}`
+            : formatIdDate(ev.tanggal_mulai);
+          return `<div style="font-size:10.5px;line-height:1.4;color:#334155;margin-bottom:3px;">▪ <strong>${ev.kegiatan}</strong> &rarr; ${r}</div>`;
+        }).join('');
+        return `<div style="background:#fff;border:1px solid #e2e8f0;border-left:4px solid ${conf.badgeBg};border-radius:6px;padding:8px 10px;">
+          <div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-bottom:5px;">${conf.label}</div>
+          ${items}
+        </div>`;
+      }).join('');
+
+    exportRoot = document.createElement('div');
+    exportRoot.style.cssText = 'position:fixed;left:-99999px;top:0;width:1240px;background:#ffffff;z-index:-1;font-family:"Plus Jakarta Sans",sans-serif;';
+    exportRoot.innerHTML = `
+      <div style="background:linear-gradient(135deg,#034e1c 0%,#046B26 60%,#0a7d30 100%);border-bottom:5px solid #FED802;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;color:#ffffff;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:56px;height:56px;object-fit:contain;background:rgba(255,255,255,0.12);padding:4px;border-radius:10px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#FED802;">UNIVERSITAS</div>
+            <div style="font-size:22px;font-weight:800;color:#ffffff;line-height:1.1;">IBNU SINA</div>
+            <div style="font-size:10px;letter-spacing:1.3px;color:rgba(255,255,255,0.85);">BATAM · KEPULAUAN RIAU</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:26px;font-weight:900;color:#FED802;letter-spacing:0.6px;line-height:1.1;">KALENDER AKADEMIK T.A. ${selectedStartYear}-${selectedStartYear + 1}</div>
+          <div style="font-size:12px;font-weight:700;color:#ffffff;margin-top:3px;">SARJANA (S1) &amp; PASCASARJANA (S2) — KAMPUS TERPADU</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,0.85);margin-top:2px;">Jl. Teuku Umar, Lubuk Baja, Kota Batam, Kepulauan Riau · Website: uis.ac.id · Email: info@uis.ac.id</div>
+        </div>
+      </div>
+
+      <div style="padding:16px 20px 14px;background:#ffffff;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          ${monthsHtml}
+        </div>
+
+        <div style="margin-top:14px;padding:14px 16px;background:#f8faf9;border:1px solid #d8e2dc;border-radius:10px;display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:start;">
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11.5px;font-weight:800;color:#046B26;margin-bottom:8px;letter-spacing:0.4px;">KETERANGAN WARNA:</div>
+            ${legendHtml}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+            ${detailColsHtml}
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#046B26;border-top:4px solid #FED802;padding:12px 24px;text-align:center;color:#ffffff;">
+        <div style="font-size:11.5px;font-weight:700;color:#FED802;">Catatan: Kalender Akademik dapat berubah sewaktu-waktu dengan menyesuaikan situasi &amp; kondisi</div>
+        <div style="font-size:11px;margin-top:3px;color:rgba(255,255,255,0.92);">Biro Administrasi Akademik dan Kemahasiswaan (BAAK) · <strong>UNIVERSITAS IBNU SINA BATAM</strong></div>
+      </div>
+    `;
+
+    document.body.appendChild(exportRoot);
+
+    // Tunggu sebentar agar gambar logo & font siap dirender
+    await new Promise(resolve => setTimeout(resolve, 180));
+
+    const canvas = await window.html2canvas(exportRoot, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      windowWidth: 1240,
+    });
+
+    const imgData = canvas.toDataURL('image/jpeg', 0.94);
+    const { jsPDF } = window.jspdf;
+    const pdfWidth = 210; // A4 width (mm)
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [pdfWidth, pdfHeight],
+    });
+    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save(`Kalender-Akademik-UIS-${selectedStartYear}-${selectedStartYear + 1}.pdf`);
+  } catch (err) {
+    console.error('Download poster kalender gagal:', err);
+    window.print();
+  } finally {
+    if (exportRoot && exportRoot.parentNode) {
+      exportRoot.parentNode.removeChild(exportRoot);
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
