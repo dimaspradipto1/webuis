@@ -88,10 +88,7 @@
           {{-- Kapsul Filter Semester Kanan --}}
           <div class="ka-semester-switcher" role="group" aria-label="Filter Semester">
             <span class="ka-semester-label">Semester:</span>
-            <button type="button" class="ka-semester-btn active" data-semester="all" onclick="switchKaSemester('all')">
-              Semua
-            </button>
-            <button type="button" class="ka-semester-btn" data-semester="ganjil" onclick="switchKaSemester('ganjil')">
+            <button type="button" class="ka-semester-btn active" data-semester="ganjil" onclick="switchKaSemester('ganjil')">
               Ganjil (Sept - Feb)
             </button>
             <button type="button" class="ka-semester-btn" data-semester="genap" onclick="switchKaSemester('genap')">
@@ -761,7 +758,7 @@ const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'J
 const shortDays = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
 let selectedStartYear = 2026;
-let selectedSemester = 'all'; // 'all' | 'ganjil' | 'genap'
+let selectedSemester = 'ganjil'; // 'ganjil' | 'genap'
 let activeCategories = new Set(Object.keys(categoryConfigs));
 
 function detectDefaultAcademicYear() {
