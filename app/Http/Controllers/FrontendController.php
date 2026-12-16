@@ -315,7 +315,16 @@ class FrontendController extends Controller
             ->values()
             ->toArray();
 
-        return view('layouts.frontend.kalender-akademik', compact('item', 'pageTitle', 'agendaItems'));
+        $kalenderPdfs = Unduhan::where('is_active', true)
+            ->where(function ($q) {
+                $q->where('judul', 'like', '%kalender%')
+                    ->orWhere('deskripsi', 'like', '%kalender%');
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('layouts.frontend.kalender-akademik', compact('item', 'pageTitle', 'agendaItems', 'kalenderPdfs'));
     }
 
     public function akreditasi(Request $request)

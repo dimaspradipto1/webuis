@@ -4,14 +4,11 @@
 @section('meta_description', Str::limit(strip_tags($item->subjudul ?? $item->deskripsi), 160))
 
 @section('content')
-<!-- ═══════════════════════════════════════════════
-     HEADER & BREADCRUMB (TERHUBUNG KE PENGATURAN BREADCRUMB)
-═══════════════════════════════════════════════ -->
 @include('layouts.frontend.components.breadcrumb-hero', [
     'pageKey' => 'kalender-akademik',
     'heroClass' => 'kalender-hero',
     'defaultTitle' => 'Kalender <em>Akademik</em>',
-    'defaultSubtitle' => 'Jadwal linimasa registrasi ulang, KRS, UTS, UAS, yudisium, dan wisuda sarjana serta magister.',
+    'defaultSubtitle' => 'Jadwal linimasa registrasi ulang, perkuliahan, UTS, UAS, yudisium, dan wisuda Universitas Ibnu Sina.',
     'defaultBadge' => 'Agenda Perkuliahan',
     'defaultItem1' => 'Beranda',
     'defaultUrl1' => route('homepage'),
@@ -20,1106 +17,958 @@
     'defaultActive' => 'Kalender Akademik'
 ])
 
-<!-- ═══════════════════════════════════════════════
-     MAIN CALENDAR DASHBOARD (PERSIS SEPERTI GAMBAR)
-═══════════════════════════════════════════════ -->
-<section class="py-4" style="background-color: #f3f5f8; min-height: 80vh;">
-  <div class="container-fluid px-lg-5">
+<section class="py-5 kalender-page-section">
+  <div class="container" style="max-width: 1140px;">
+
     @if(!$item->is_active)
-      <div class="alert alert-warning border-0 rounded-4 shadow-sm p-4 mb-4 d-flex align-items-center gap-3">
-        <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
-        <div>
-          <h6 class="fw-bold mb-1 text-dark">Kalender Akademik Dalam Proses Penyesuaian</h6>
-          <div class="small text-muted">Jadwal dan linimasa perkuliahan sedang dalam proses peninjauan / pembaruan resmi oleh Biro Administrasi Akademik UIS.</div>
+      <div class="alert alert-warning border-0 rounded-3 shadow-sm p-3 mb-4 d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+        <div class="small">
+          <strong class="text-dark d-block">Kalender Akademik Dalam Proses Penyesuaian</strong>
+          <span class="text-muted">Jadwal sedang dalam peninjauan resmi oleh Biro Administrasi Akademik Universitas Ibnu Sina.</span>
         </div>
       </div>
     @endif
-    <div class="row g-4">
-      
-      {{-- ══════════════════════════════════════════════
-           SIDEBAR KIRI: BUTTON, MINI CALENDAR, CATEGORIES, UPCOMING
-      ══════════════════════════════════════════════ --}}
-      <div class="col-xl-3 col-lg-4">
-        
-        {{-- Tombol Unduh SK Kalender (PDF) --}}
-        <div class="mb-3">
-          @if($item->file_dokumen)
-            <a href="{{ $item->file_dokumen_url }}" target="_blank" class="btn w-100 py-2.5 rounded-3 fw-bold text-white shadow-sm d-flex align-items-center justify-content-center gap-2" style="background-color: #046B26; font-size: 14px;">
-              <i class="bi bi-file-earmark-pdf-fill fs-5"></i> Unduh Kalender (PDF)
-            </a>
-          @else
-            <button type="button" class="btn w-100 py-2.5 rounded-3 fw-bold text-white shadow-sm d-flex align-items-center justify-content-center gap-2" style="background-color: #046B26; font-size: 14px;" onclick="alert('Salinan SK Kalender Akademik resmi dalam proses arsip digital.')">
-              <i class="bi bi-calendar2-check-fill fs-5"></i> Kalender Resmi UIS
+
+    {{-- Baris Judul Atas & Pemilih Tahun Akademik --}}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h2 class="ka-top-label mb-0" id="kaTopLabel">KALENDER AKADEMIK 2026/2027:</h2>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label for="kaAcademicYearSelect" class="small fw-semibold text-muted mb-0">Tahun Akademik:</label>
+        <select id="kaAcademicYearSelect" class="form-select form-select-sm fw-bold border-secondary-subtle" style="width: 145px;" onchange="changeAcademicYear(this.value)">
+          <option value="2025">2025 / 2026</option>
+          <option value="2026" selected>2026 / 2027</option>
+          <option value="2027">2027 / 2028</option>
+        </select>
+        @if($item->file_dokumen_url)
+          <a href="{{ $item->file_dokumen_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm fw-semibold text-white px-3" style="background-color: #046B26;">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Unduh PDF
+          </a>
+        @endif
+      </div>
+    </div>
+
+    {{-- ═══════════════════════════════════════════════
+         FRAME UTAMA POSTER KALENDER AKADEMIK (ACUAN 12 BULAN)
+    ═══════════════════════════════════════════════ --}}
+    <div class="ka-poster-shell position-relative">
+
+      {{-- Kop Header Kalender (Identitas UIS) --}}
+      <div class="ka-kop-header">
+        <div class="ka-kop-brand">
+          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo Universitas Ibnu Sina" class="ka-kop-logo">
+          <div>
+            <div class="ka-kop-univ-sub">UNIVERSITAS</div>
+            <div class="ka-kop-univ-name">IBNU SINA</div>
+            <div class="ka-kop-univ-city">BATAM · KEPULAUAN RIAU</div>
+          </div>
+        </div>
+        <div class="ka-kop-right text-md-end">
+          <div class="ka-kop-title">KALENDER AKADEMIK</div>
+          <div class="ka-kop-sub">KAMPUS TERPADU UNIVERSITAS IBNU SINA</div>
+          <div class="ka-kop-address">Jl. Teuku Umar, Lubuk Baja, Kota Batam, Kepulauan Riau · info@uis.ac.id</div>
+        </div>
+      </div>
+
+      {{-- Toolbar Tab & Badge Tahun Akademik --}}
+      <div class="ka-subtoolbar">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button type="button" class="ka-tab-pill active" id="btnTabGrid" onclick="switchKaMode('grid')">
+            <i class="bi bi-calendar3 me-1"></i> Sarjana &amp; Pascasarjana (12 Bulan)
+          </button>
+          <button type="button" class="ka-tab-pill" id="btnTabList" onclick="switchKaMode('list')">
+            <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
+          </button>
+          @if($item->file_dokumen_url)
+            <button type="button" class="ka-tab-pill" id="btnTabPdf" onclick="switchKaMode('pdf')">
+              <i class="bi bi-file-earmark-pdf me-1"></i> Pratinjau Dokumen PDF
             </button>
           @endif
         </div>
-
-        {{-- Categories Card --}}
-        <div class="card border-0 shadow-sm rounded-4 mb-3 bg-white p-3">
-          <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-            <h6 class="fw-bold mb-0 text-dark small">Kategori Agenda</h6>
-            <span class="text-muted small" style="font-size: 11px; cursor: pointer;" id="resetCategoryFilterBtn" onclick="resetCategories()">Semua</span>
-          </div>
-          <div class="d-flex flex-column gap-2" id="categoriesList">
-            <!-- Di-generate via JavaScript -->
-          </div>
-        </div>
-
-        {{-- Upcoming Events Card --}}
-        <div class="card border-0 shadow-sm rounded-4 bg-white p-3">
-          <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-            <h6 class="fw-bold mb-0 text-dark small">Agenda Terdekat</h6>
-            <span class="badge bg-light text-muted small rounded-pill" id="upcomingCountBadge">0</span>
-          </div>
-          <div class="d-flex flex-column gap-2.5 overflow-auto" style="max-height: 380px;" id="upcomingEventsList">
-            <!-- Di-generate via JavaScript -->
-          </div>
-        </div>
-
+        <div class="ka-year-badge" id="kaYearBadge">TAHUN AKADEMIK 2026 - 2027</div>
       </div>
 
-      {{-- ══════════════════════════════════════════════
-           AREA UTAMA: FULL CALENDAR GRID
-      ══════════════════════════════════════════════ --}}
-      <div class="col-xl-9 col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
-          
-          {{-- Toolbar Atas: Navigasi, Hari Ini, Pilihan Tahun, View Switcher --}}
-          <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
-            
-            {{-- Navigasi & Judul Tanggal --}}
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm btn-outline-secondary px-2.5 rounded-start-3" onclick="mainPrev()" title="Sebelumnya">
-                  <i class="bi bi-chevron-left"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" onclick="mainToday()" title="Lompat ke Hari Ini">
-                  Hari Ini
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary px-2.5 rounded-end-3" onclick="mainNext()" title="Selanjutnya">
-                  <i class="bi bi-chevron-right"></i>
-                </button>
-              </div>
+      {{-- Legenda Warna Kategori (Bisa Diklik untuk Filter) --}}
+      <div class="ka-legend-bar" id="kaLegendBar">
+        {{-- Diisi via JS --}}
+      </div>
 
-              {{-- Pilihan Tahun Cepat (Tampilkan by Tahun) --}}
-              <select class="form-select form-select-sm fw-bold border-secondary-subtle rounded-3 shadow-xs" id="selectYearJump" onchange="jumpToYear(this.value)" style="width: 95px; cursor: pointer;" title="Pilih Tahun">
-                <option value="2025">2025</option>
-                <option value="2026" selected>2026</option>
-                <option value="2027">2027</option>
-                <option value="2028">2028</option>
-              </select>
-
-              <h5 class="mb-0 fw-bold text-dark ms-1" id="mainCalendarTitle">
-                <!-- Terisi otomatis tanggal Indonesia -->
-              </h5>
-            </div>
-
-            {{-- View Switcher: Hari | Minggu | Bulan | Tahun --}}
-            <div class="btn-group shadow-xs rounded-3 overflow-hidden" role="group">
-              <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-1.5 fw-semibold view-btn" id="btnViewDay" onclick="switchView('day')">
-                Hari
-              </button>
-              <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-1.5 fw-semibold view-btn" id="btnViewWeek" onclick="switchView('week')">
-                Minggu
-              </button>
-              <button type="button" class="btn btn-sm px-3 py-1.5 fw-bold view-btn active text-white" id="btnViewMonth" style="background-color: #046B26; border-color: #046B26;" onclick="switchView('month')">
-                Bulan
-              </button>
-              <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-1.5 fw-semibold view-btn" id="btnViewYear" onclick="switchView('year')">
-                Tahun
-              </button>
-            </div>
-
-          </div>
-
-          {{-- Konten Utama Kalender (Bulan, Minggu, Hari) --}}
-          <div class="card-body p-0" id="mainCalendarContent">
-            
-            {{-- VIEW BULAN (DEFAULT) --}}
-            <div id="viewMonthContainer">
-              
-              {{-- Header Hari --}}
-              <div class="row g-0 text-center fw-semibold text-muted py-2 border-bottom bg-light" style="font-size: 13px;">
-                <div class="col" style="color: #dc3545;">Min</div>
-                <div class="col">Sen</div>
-                <div class="col">Sel</div>
-                <div class="col">Rab</div>
-                <div class="col">Kam</div>
-                <div class="col">Jum</div>
-                <div class="col">Sab</div>
-              </div>
-
-              {{-- Grid Hari Bulan --}}
-              <div class="calendar-month-grid" id="mainCalendarMonthGrid">
-                <!-- Di-generate via JavaScript -->
-              </div>
-            </div>
-
-            {{-- VIEW MINGGU --}}
-            <div id="viewWeekContainer" class="d-none p-3">
-              <div class="row g-2" id="weekGridDays">
-                <!-- Di-generate via JavaScript -->
-              </div>
-            </div>
-
-            {{-- VIEW HARI --}}
-            <div id="viewDayContainer" class="d-none p-4">
-              <div id="dayEventsContent">
-                <!-- Di-generate via JavaScript -->
-              </div>
-            </div>
-
-            {{-- VIEW TAHUN (12 BULAN GRID LENGKAP) --}}
-            <div id="viewYearContainer" class="d-none p-4">
-              <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom flex-wrap gap-2">
-                <div>
-                  <h5 class="fw-bold text-dark mb-1">
-                    <i class="bi bi-calendar3-range text-success me-2"></i>
-                    Tinjauan Kalender Akademik Tahun <span id="yearViewHeaderYear">2026</span>
-                  </h5>
-                  <p class="text-muted small mb-0">Klik pada salah satu bulan untuk melihat detail kalender harian.</p>
-                </div>
-                <div class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-semibold" id="yearTotalEventsBadge">
-                  0 Total Kegiatan
-                </div>
-              </div>
-              <div class="row g-4" id="yearGridMonths">
-                <!-- Di-generate via JavaScript: 12 Bulan -->
-              </div>
-            </div>
-
-          </div>
-
+      {{-- MODE 1: GRID 12 BULAN (3 KOLOM x 4 BARIS, SEPTEMBER - AGUSTUS) --}}
+      <div id="kaModeGrid" class="ka-grid-body">
+        <div class="row g-3" id="kaTwelveMonthsGrid">
+          {{-- Di-render otomatis via JS --}}
         </div>
       </div>
 
+      {{-- MODE 2: DAFTAR JADWAL LENGKAP (TABEL RAPI) --}}
+      <div id="kaModeList" class="ka-grid-body d-none">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle mb-0 ka-list-table">
+            <thead>
+              <tr>
+                <th style="width: 55px;" class="text-center">No</th>
+                <th style="width: 190px;">Tanggal</th>
+                <th>Kegiatan Akademik</th>
+                <th style="width: 150px;">Kategori</th>
+                <th style="width: 130px;">Semester</th>
+              </tr>
+            </thead>
+            <tbody id="kaScheduleTableBody">
+              {{-- Di-render via JS --}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {{-- MODE 3: PRATINJAU PDF LANGSUNG --}}
+      @if($item->file_dokumen_url)
+        <div id="kaModePdf" class="ka-grid-body d-none">
+          <div class="ratio" style="--bs-aspect-ratio: 110%; max-height: 820px;">
+            <iframe src="{{ $item->file_dokumen_url }}" title="Dokumen Kalender Akademik UIS" class="rounded border w-100 h-100"></iframe>
+          </div>
+        </div>
+      @endif
+
+      {{-- Tombol Cepat Mengambang (Print & Download PDF) di Pojok Kanan Bawah Frame --}}
+      <div class="ka-floating-actions no-print">
+        <button type="button" class="ka-float-btn ka-float-print" onclick="window.print()" title="Cetak Kalender Akademik">
+          <i class="bi bi-printer-fill"></i>
+        </button>
+        @if($item->file_dokumen_url)
+          <a href="{{ $item->file_dokumen_url }}" target="_blank" rel="noopener noreferrer" class="ka-float-btn ka-float-download" title="Unduh Kalender Akademik (PDF)">
+            <i class="bi bi-download"></i>
+          </a>
+        @endif
+      </div>
     </div>
+
+    {{-- ═══════════════════════════════════════════════
+         FILE PDF TERBARU & ARSIP (PERSIS ACUAN)
+    ═══════════════════════════════════════════════ --}}
+    <div class="ka-pdf-archive-box mt-4">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h6 class="ka-archive-heading">FILE PDF TERBARU :</h6>
+          <ol class="ka-archive-list">
+            @if($item->file_dokumen_url)
+              <li>
+                <a href="{{ $item->file_dokumen_url }}" target="_blank" rel="noopener noreferrer">
+                  {{ $item->file_nama ?: ($item->judul ?: 'Kalender Akademik Tahun Akademik 2026/2027') }}
+                </a>
+                <span class="badge bg-success-subtle text-success ms-1" style="font-size: 10.5px;">Terbaru</span>
+              </li>
+            @endif
+
+            @if(isset($kalenderPdfs) && $kalenderPdfs->count() > 0)
+              @foreach($kalenderPdfs->take(3) as $pdf)
+                <li>
+                  <a href="{{ $pdf->download_url }}" target="_blank" rel="noopener noreferrer">
+                    {{ $pdf->judul }}
+                  </a>
+                  @if($pdf->file_size)
+                    <span class="text-muted small">({{ $pdf->file_size }})</span>
+                  @endif
+                </li>
+              @endforeach
+            @elseif(!$item->file_dokumen_url)
+              <li class="text-muted">Dokumen PDF Kalender Akademik resmi sedang disiapkan oleh BAAK Universitas Ibnu Sina.</li>
+            @endif
+          </ol>
+        </div>
+
+        <div class="col-lg-6">
+          <h6 class="ka-archive-heading">ARSIP &amp; KETERANGAN :</h6>
+          @if(isset($kalenderPdfs) && $kalenderPdfs->count() > 3)
+            <ol class="ka-archive-list">
+              @foreach($kalenderPdfs->slice(3) as $arsip)
+                <li>
+                  <a href="{{ $arsip->download_url }}" target="_blank" rel="noopener noreferrer">
+                    {{ $arsip->judul }}
+                  </a>
+                </li>
+              @endforeach
+            </ol>
+          @elseif(!empty($item->deskripsi))
+            <div class="text-secondary small" style="line-height: 1.75;">
+              {!! $item->deskripsi !!}
+            </div>
+          @else
+            <p class="text-muted small mb-0">
+              Kalender Akademik ini memuat jadwal resmi perkuliahan, registrasi ulang, pengisian KRS, UTS, UAS, yudisium, dan wisuda di lingkungan Universitas Ibnu Sina.
+            </p>
+          @endif
+
+          @if(!empty($item->link_url))
+            <div class="mt-2">
+              <a href="{{ $item->link_url }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-success text-decoration-none">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Buka Tautan Resmi BAAK UIS
+              </a>
+            </div>
+          @endif
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
-{{-- MODAL DETAIL EVENT AKADEMIK --}}
-<div class="modal fade" id="eventDetailModal" tabindex="-1" aria-labelledby="eventDetailModalLabel" aria-hidden="true" style="z-index: 1065;">
+{{-- MODAL DETAIL KEGIATAN TANGGAL --}}
+<div class="modal fade" id="kaEventModal" tabindex="-1" aria-labelledby="kaEventModalLabel" aria-hidden="true" style="z-index: 1065;">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-4 border-0 shadow-lg">
-      <div class="modal-header border-bottom py-3 px-4 bg-white">
-        <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2 mb-0" id="eventDetailModalLabel">
-          <i class="bi bi-calendar-event text-success fs-5"></i>
-          Detail Kegiatan Akademik
+    <div class="modal-content rounded-3 border-0 shadow-lg">
+      <div class="modal-header border-bottom py-3 px-4" style="background: #046B26; color: #fff;">
+        <h6 class="modal-title fw-bold mb-0 d-flex align-items-center gap-2" id="kaEventModalLabel">
+          <i class="bi bi-calendar-event text-warning"></i>
+          <span id="kaModalDateTitle">Detail Kegiatan Akademik</span>
         </h6>
-        <button type="button" class="btn-close shadow-none" aria-label="Close" onclick="closeEventModal()"></button>
+        <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
-      <div class="modal-body p-4 bg-white">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <span class="badge rounded-pill px-3 py-1.5 fw-bold" id="modalEventBadge">Kategori</span>
-          <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 small" id="modalEventSemester">Semester Gasal</span>
-        </div>
-
-        <h5 class="fw-bold text-dark mb-3" id="modalEventTitle">Nama Kegiatan</h5>
-
-        <div class="p-3 rounded-3 bg-light border mb-3">
-          <div class="row g-2">
-            <div class="col-12 d-flex align-items-center gap-2 text-muted small">
-              <i class="bi bi-calendar2-range text-success"></i>
-              <span>Tanggal: <strong class="text-dark" id="modalEventDate">01 - 15 Nov 2026</strong></span>
-            </div>
-            <div class="col-12 d-flex align-items-center gap-2 text-muted small mt-2">
-              <i class="bi bi-info-circle text-primary"></i>
-              <span>Keterangan: <span class="text-dark" id="modalEventDesc">-</span></span>
-            </div>
-          </div>
-        </div>
+      <div class="modal-body p-4 bg-white" id="kaModalBody">
+        {{-- Diisi via JS --}}
       </div>
       <div class="modal-footer border-top py-2 px-4 bg-light">
-        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4 fw-semibold" onclick="closeEventModal()">
-          <i class="bi bi-x-lg me-1"></i> Tutup
-        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
   </div>
 </div>
 
-{{-- CSS STYLES UNTUK FULLCALENDAR PERSIS SEPERTI GAMBAR --}}
 <style>
-.calendar-month-grid {
+.kalender-page-section {
+  background-color: #f4f6f8;
+  min-height: 80vh;
+}
+.ka-top-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #1e293b;
+  text-transform: uppercase;
+}
+
+/* Poster Shell */
+.ka-poster-shell {
+  background: #ffffff;
+  border: 1px solid #d8e2dc;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08);
+}
+
+/* Kop Header UIS */
+.ka-kop-header {
+  background: linear-gradient(135deg, #034e1c 0%, #046B26 60%, #0a7d30 100%);
+  border-bottom: 4px solid #FED802;
+  padding: 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #ffffff;
+}
+.ka-kop-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ka-kop-logo {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 4px;
+  border-radius: 10px;
+}
+.ka-kop-univ-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #FED802;
+  line-height: 1.1;
+}
+.ka-kop-univ-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  line-height: 1.15;
+}
+.ka-kop-univ-city {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.ka-kop-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 800;
+  color: #FED802;
+  letter-spacing: 0.8px;
+  line-height: 1.1;
+}
+.ka-kop-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  margin-top: 3px;
+}
+.ka-kop-address {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 2px;
+}
+
+/* Sub Toolbar */
+.ka-subtoolbar {
+  background: #f8faf9;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ka-tab-pill {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.ka-tab-pill:hover {
+  border-color: #046B26;
+  color: #046B26;
+}
+.ka-tab-pill.active {
+  background: #046B26;
+  border-color: #046B26;
+  color: #ffffff;
+}
+.ka-year-badge {
+  background: #034e1c;
+  color: #FED802;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 7px 16px;
+  border-radius: 6px;
+}
+
+/* Legend Bar */
+.ka-legend-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ka-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+.ka-legend-chip.is-dimmed {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.ka-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* 12-Month Grid Body */
+.ka-grid-body {
+  padding: 20px 22px 26px;
+  background: #ffffff;
+}
+
+/* Month Card (Acuan Poster Kalender) */
+.ka-month-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.ka-month-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 12px 6px;
+  border-bottom: 2px solid #046B26;
+  background: #ffffff;
+}
+.ka-month-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: #046B26;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.ka-month-year {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.ka-weekdays-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background-color: #dee2e6;
+  background: #046B26;
+  color: #ffffff;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.ka-weekdays-row div {
+  padding: 4px 2px;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+.ka-weekdays-row div:first-child {
+  background: #dc2626;
+}
+.ka-weekdays-row div:last-child {
+  border-right: none;
+}
+
+.ka-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #cbd5e1;
   gap: 1px;
+  border-bottom: 1px solid #cbd5e1;
 }
-
-.calendar-day-cell {
-  background-color: #ffffff;
-  min-height: 115px;
-  padding: 8px;
-  position: relative;
-  transition: background-color 0.15s ease;
-  overflow: hidden;
-}
-
-.calendar-day-cell:hover {
-  background-color: #fafbfc;
-}
-
-.calendar-day-cell.other-month {
-  background-color: #fafbfd;
-  color: #adb5bd;
-}
-
-.calendar-day-cell.is-today {
-  background-color: #fffdf0;
-  box-shadow: inset 0 0 0 2px #FED802;
-}
-
-.day-number-badge {
+.ka-day-cell {
+  background: #ffffff;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  position: relative;
+  transition: filter 0.15s ease;
+}
+.ka-day-cell.is-other-month {
+  color: #cbd5e1;
+  background: #f8fafc;
   font-weight: 600;
-  color: #374151;
-  width: 26px;
-  height: 26px;
+}
+.ka-day-cell.is-sunday:not(.is-other-month) {
+  color: #dc2626;
+}
+.ka-day-cell.has-event {
+  cursor: pointer;
+}
+.ka-day-cell.has-event:hover {
+  filter: brightness(0.92);
+  z-index: 2;
+}
+.ka-day-cell.is-today {
+  box-shadow: inset 0 0 0 2px #0f172a;
+}
+.ka-day-multi-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+}
+
+/* Footnotes di bawah tiap bulan (persis acuan) */
+.ka-month-notes {
+  padding: 7px 10px 8px;
+  background: #fafcfb;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #334155;
+  flex-grow: 1;
+}
+.ka-note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 3px;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.ka-note-item:hover {
+  background: #eef7f0;
+}
+.ka-note-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.ka-note-empty {
+  color: #94a3b8;
+  font-style: italic;
+  font-size: 10.5px;
+}
+
+/* Table List Mode */
+.ka-list-table thead th {
+  background: #046B26;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ka-list-table tbody td {
+  font-size: 13px;
+}
+
+/* Floating Actions */
+.ka-floating-actions {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+.ka-float-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  margin-bottom: 4px;
-}
-
-.day-number-badge.today {
-  background-color: #FED802 !important;
-  color: #111827 !important;
-  font-weight: 800 !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-}
-
-.event-bar-pill {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2.5px 7px;
-  border-radius: 4px;
-  margin-bottom: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 17px;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
   cursor: pointer;
-  transition: opacity 0.15s, transform 0.15s;
-  display: block;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.ka-float-btn:hover {
+  transform: scale(1.08);
+  color: #ffffff;
+}
+.ka-float-print {
+  background: #046B26;
+}
+.ka-float-download {
+  background: #dc2626;
 }
 
-.event-bar-pill:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.category-filter-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.15s;
-  font-size: 13px;
-}
-
-.category-filter-item:hover {
-  background-color: #f1f5f9;
-}
-
-.category-filter-item.active {
-  background-color: #f8fafc;
-  font-weight: 600;
-}
-
-.upcoming-date-box {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background-color: #f1f5f9;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-/* Styles khusus Tampilan Tahun (Year View) */
-.year-month-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* File PDF Terbaru & Arsip Section */
+.ka-pdf-archive-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
-.year-month-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+.ka-archive-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #0f172a;
+  margin-bottom: 10px;
 }
-.year-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  text-align: center;
+.ka-archive-list {
+  padding-left: 18px;
+  margin-bottom: 0;
+  font-size: 13.5px;
+  line-height: 1.9;
 }
-.year-mini-cell {
-  font-size: 11px;
-  height: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  user-select: none;
-}
-.year-mini-cell.has-event {
-  background-color: #ecfdf5;
-  font-weight: 700;
+.ka-archive-list a {
   color: #046B26;
-  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
 }
-.year-mini-cell.is-today {
-  background-color: #FED802 !important;
-  color: #111827 !important;
-  font-weight: 800 !important;
-  border-radius: 4px;
-}
-.year-dot-indicator {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  display: block;
-  margin-top: 1px;
+.ka-archive-list a:hover {
+  text-decoration: underline;
 }
 
-/* Pastikan Modal Berada di Lapisan Teratas dan Tidak Terhalang Backdrop */
-#eventDetailModal {
-  z-index: 1065 !important;
-}
-#eventDetailModal .modal-dialog {
-  z-index: 1066 !important;
-  position: relative;
-}
-.modal-backdrop {
-  z-index: 1060 !important;
+@media print {
+  .no-print, header, footer, .kalender-hero, .ka-subtoolbar, .ka-pdf-archive-box {
+    display: none !important;
+  }
+  .ka-poster-shell {
+    border: none;
+    box-shadow: none;
+  }
 }
 </style>
 
-{{-- JAVASCRIPT ENGINE FULLCALENDAR (PERSIS FITUR GAMBAR) --}}
 <script>
 const rawAgendaData = @json($agendaItems);
 
-// Definisi Kategori & Warna Persis Referensi
 const categoryConfigs = {
-  'Perkuliahan': { color: '#10b981', textColor: '#ffffff', bgLight: '#d1fae5', label: 'Perkuliahan' },
-  'Registrasi':   { color: '#3b82f6', textColor: '#ffffff', bgLight: '#dbeafe', label: 'Registrasi & KRS' },
-  'Ujian':        { color: '#f59e0b', textColor: '#ffffff', bgLight: '#fef3c7', label: 'Ujian (UTS / UAS)' },
-  'Libur':        { color: '#ef4444', textColor: '#ffffff', bgLight: '#fee2e2', label: 'Libur Semester' },
-  'Wisuda':       { color: '#8b5cf6', textColor: '#ffffff', bgLight: '#ede9fe', label: 'Wisuda / Yudisium' },
-  'Akademik':     { color: '#06b6d4', textColor: '#ffffff', bgLight: '#cffafe', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan': { color: '#ec4899', textColor: '#ffffff', bgLight: '#fce7f3', label: 'Kemahasiswaan' }
+  'Perkuliahan':   { bg: '#e6f419', text: '#111827', badgeBg: '#10b981', label: 'Perkuliahan Aktif' },
+  'Registrasi':    { bg: '#38bdf8', text: '#0c4a6e', badgeBg: '#0284c7', label: 'Registrasi & KRS' },
+  'Ujian':         { bg: '#f59e0b', text: '#111827', badgeBg: '#d97706', label: 'Ujian (UTS / UAS)' },
+  'Libur':         { bg: '#ef4444', text: '#ffffff', badgeBg: '#dc2626', label: 'Libur / Cuti' },
+  'Wisuda':        { bg: '#9333ea', text: '#ffffff', badgeBg: '#7e22ce', label: 'Wisuda / Yudisium' },
+  'Akademik':      { bg: '#22c55e', text: '#ffffff', badgeBg: '#16a34a', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan': { bg: '#ec4899', text: '#ffffff', badgeBg: '#db2777', label: 'Kemahasiswaan' }
 };
 
-let currentView = 'month'; // 'month', 'week', 'day'
-let activeDate = new Date(); // Date state
-let activeCategoryFilters = new Set(Object.keys(categoryConfigs));
-
-const monthNamesEng = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const dayNamesEng = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const dayNamesId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const shortDays = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
 
-function init() {
-  renderCategories();
-  renderUpcomingEvents();
-  renderMainCalendar();
+let selectedStartYear = 2026;
+let activeCategories = new Set(Object.keys(categoryConfigs));
+
+function detectDefaultAcademicYear() {
+  if (!Array.isArray(rawAgendaData) || rawAgendaData.length === 0) return 2026;
+  const years = rawAgendaData
+    .map(ev => parseInt((ev.tanggal_mulai || '').substring(0, 4), 10))
+    .filter(y => !isNaN(y) && y >= 2024 && y <= 2030);
+  if (years.length === 0) return 2026;
+  const minY = Math.min(...years);
+  return minY;
 }
 
-// ─── CATEGORIES SIDEBAR ───
-function renderCategories() {
-  const container = document.getElementById('categoriesList');
-  if (!container) return;
-  container.innerHTML = '';
+function formatDateKey(year, monthIndex, day) {
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
 
-  Object.keys(categoryConfigs).forEach(catKey => {
-    const conf = categoryConfigs[catKey];
-    const count = rawAgendaData.filter(e => (e.kategori || 'Akademik') === catKey).length;
-    const isChecked = activeCategoryFilters.has(catKey);
+function formatIdDate(dateStr) {
+  if (!dateStr) return '-';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return dateStr;
+  const d = parseInt(parts[2], 10);
+  const m = parseInt(parts[1], 10) - 1;
+  const y = parts[0];
+  return `${d} ${monthNamesId[m] || ''} ${y}`;
+}
 
-    const itemDiv = document.createElement('div');
-    itemDiv.className = `category-filter-item ${isChecked ? 'active' : 'opacity-50'}`;
-    itemDiv.onclick = () => toggleCategory(catKey);
-
-    itemDiv.innerHTML = `
-      <div class="d-flex align-items-center gap-2">
-        <span class="rounded-1" style="width: 14px; height: 14px; background-color: ${conf.color}; display: inline-block;"></span>
-        <span class="text-dark">${conf.label}</span>
-      </div>
-      <span class="badge bg-light text-muted rounded-pill small">${count}</span>
-    `;
-
-    container.appendChild(itemDiv);
+function getFilteredEvents() {
+  return (rawAgendaData || []).filter(ev => {
+    const cat = categoryConfigs[ev.kategori] ? ev.kategori : 'Akademik';
+    return activeCategories.has(cat);
   });
 }
 
-function toggleCategory(catKey) {
-  if (activeCategoryFilters.has(catKey)) {
-    if (activeCategoryFilters.size > 1) {
-      activeCategoryFilters.delete(catKey);
-    }
-  } else {
-    activeCategoryFilters.add(catKey);
-  }
-  renderCategories();
-  renderMainCalendar();
-}
-
-function resetCategories() {
-  activeCategoryFilters = new Set(Object.keys(categoryConfigs));
-  renderCategories();
-  renderMainCalendar();
-}
-
-// ─── UPCOMING EVENTS (SIDEBAR KIRI) ───
-function renderUpcomingEvents() {
-  const container = document.getElementById('upcomingEventsList');
-  const countBadge = document.getElementById('upcomingCountBadge');
-  if (!container) return;
-  container.innerHTML = '';
-
-  // Sort events by date
-  const sorted = [...rawAgendaData].sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai));
-  if (countBadge) countBadge.innerText = sorted.length;
-
-  sorted.slice(0, 10).forEach(ev => {
-    const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-    const parts = ev.tanggal_mulai.split('-');
-    const day = parts[2] || '01';
-    const monthIdStr = monthNamesId[parseInt(parts[1] || '1', 10) - 1].substring(0, 3).toUpperCase();
-
-    const item = document.createElement('div');
-    item.className = 'd-flex align-items-center gap-2.5 p-2 rounded-3 border-0 bg-light';
-    item.style.cursor = 'pointer';
-    item.onclick = () => openEventModal(ev);
-
-    item.innerHTML = `
-      <div class="upcoming-date-box text-center shadow-xs" style="border-left: 3px solid ${conf.color};">
-        <div class="fw-bolder fs-6 text-dark">${day}</div>
-        <div class="text-muted fw-bold" style="font-size: 9px;">${monthIdStr}</div>
-      </div>
-      <div class="overflow-hidden">
-        <div class="fw-bold text-dark text-truncate" style="font-size: 13px;">${ev.kegiatan}</div>
-        <div class="text-muted small" style="font-size: 11px;">${conf.label}</div>
-      </div>
-    `;
-
-    container.appendChild(item);
+function getEventsOnDate(dateKey, events) {
+  return events.filter(ev => {
+    const start = ev.tanggal_mulai || '';
+    const end = ev.tanggal_selesai || start;
+    return dateKey >= start && dateKey <= end;
   });
 }
 
-// ─── MAIN CALENDAR LOGIC (PERSIS TAMPILAN FULLCALENDAR BULAN) ───
-function renderMainCalendar() {
-  const y = activeDate.getFullYear();
-  const m = activeDate.getMonth();
-  const d = activeDate.getDate();
+function renderLegendBar() {
+  const bar = document.getElementById('kaLegendBar');
+  if (!bar) return;
+  bar.innerHTML = '';
 
-  // Update Year Selector dropdown
-  const yearSelect = document.getElementById('selectYearJump');
-  if (yearSelect) yearSelect.value = y;
+  Object.keys(categoryConfigs).forEach(key => {
+    const conf = categoryConfigs[key];
+    const active = activeCategories.has(key);
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = `ka-legend-chip ${active ? '' : 'is-dimmed'}`;
+    chip.onclick = () => {
+      if (activeCategories.has(key) && activeCategories.size > 1) {
+        activeCategories.delete(key);
+      } else {
+        activeCategories.add(key);
+      }
+      renderLegendBar();
+      renderTwelveMonths();
+      renderScheduleTable();
+    };
+    chip.innerHTML = `<span class="ka-legend-swatch" style="background:${conf.bg};"></span><span>${conf.label}</span>`;
+    bar.appendChild(chip);
+  });
 
-  // Header Title
-  const titleEl = document.getElementById('mainCalendarTitle');
-  if (titleEl) {
-    if (currentView === 'month') {
-      titleEl.innerText = `${dayNamesId[activeDate.getDay()]}, ${d} ${monthNamesId[m]} ${y}`;
-    } else if (currentView === 'week') {
-      titleEl.innerText = `Pekan: ${d} ${monthNamesId[m]} ${y}`;
-    } else if (currentView === 'year') {
-      titleEl.innerText = `Tahun Akademik ${y}`;
-    } else {
-      titleEl.innerText = `${dayNamesId[activeDate.getDay()]}, ${d} ${monthNamesId[m]} ${y}`;
-    }
-  }
-
-  if (currentView === 'month') {
-    renderMonthView(y, m);
-  } else if (currentView === 'week') {
-    renderWeekView(y, m, d);
-  } else if (currentView === 'year') {
-    renderYearView(y);
-  } else {
-    renderDayView(y, m, d);
+  if (activeCategories.size < Object.keys(categoryConfigs).length) {
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-link btn-sm text-success fw-bold text-decoration-none p-0 ms-1';
+    resetBtn.style.fontSize = '11.5px';
+    resetBtn.textContent = 'Tampilkan Semua';
+    resetBtn.onclick = () => {
+      activeCategories = new Set(Object.keys(categoryConfigs));
+      renderLegendBar();
+      renderTwelveMonths();
+      renderScheduleTable();
+    };
+    bar.appendChild(resetBtn);
   }
 }
 
-function renderMonthView(year, month) {
-  document.getElementById('viewMonthContainer').classList.remove('d-none');
-  document.getElementById('viewWeekContainer').classList.add('d-none');
-  document.getElementById('viewDayContainer').classList.add('d-none');
-  const viewYr = document.getElementById('viewYearContainer');
-  if (viewYr) viewYr.classList.add('d-none');
-
-  const grid = document.getElementById('mainCalendarMonthGrid');
+function renderTwelveMonths() {
+  const grid = document.getElementById('kaTwelveMonthsGrid');
   if (!grid) return;
   grid.innerHTML = '';
 
-  const firstDay = new Date(year, month, 1).getDay(); // Sunday = 0
-  const lastDay = new Date(year, month + 1, 0).getDate();
-  const prevLastDay = new Date(year, month, 0).getDate();
-
+  const events = getFilteredEvents();
   const today = new Date();
+  const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
-  // Previous month padding
-  for (let i = firstDay; i > 0; i--) {
-    const prevDate = prevLastDay - i + 1;
-    const prevMonthIdx = month === 0 ? 11 : month - 1;
-    const prevYear = month === 0 ? year - 1 : year;
-    const cell = createDayCell(prevYear, prevMonthIdx, prevDate, true);
-    grid.appendChild(cell);
-  }
+  // Urutan Tahun Akademik: September (startYear) -> Agustus (startYear + 1)
+  const monthsSequence = [
+    { year: selectedStartYear, month: 8 },
+    { year: selectedStartYear, month: 9 },
+    { year: selectedStartYear, month: 10 },
+    { year: selectedStartYear, month: 11 },
+    { year: selectedStartYear + 1, month: 0 },
+    { year: selectedStartYear + 1, month: 1 },
+    { year: selectedStartYear + 1, month: 2 },
+    { year: selectedStartYear + 1, month: 3 },
+    { year: selectedStartYear + 1, month: 4 },
+    { year: selectedStartYear + 1, month: 5 },
+    { year: selectedStartYear + 1, month: 6 },
+    { year: selectedStartYear + 1, month: 7 },
+  ];
 
-  // Current month days
-  for (let d = 1; d <= lastDay; d++) {
-    const cell = createDayCell(year, month, d, false);
-    grid.appendChild(cell);
-  }
+  const topLabel = document.getElementById('kaTopLabel');
+  const yearBadge = document.getElementById('kaYearBadge');
+  if (topLabel) topLabel.textContent = `KALENDER AKADEMIK ${selectedStartYear}/${selectedStartYear + 1}:`;
+  if (yearBadge) yearBadge.textContent = `TAHUN AKADEMIK ${selectedStartYear} - ${selectedStartYear + 1}`;
 
-  // Next month padding to fill complete rows of 7
-  const currentTotal = firstDay + lastDay;
-  const remaining = (7 - (currentTotal % 7)) % 7;
-  const nextMonthIdx = month === 11 ? 0 : month + 1;
-  const nextYear = month === 11 ? year + 1 : year;
-  for (let n = 1; n <= remaining; n++) {
-    const cell = createDayCell(nextYear, nextMonthIdx, n, true);
-    grid.appendChild(cell);
-  }
-}
-
-function createDayCell(y, m, d, isOtherMonth) {
-  const cell = document.createElement('div');
-  const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  
-  const today = new Date();
-  const isToday = (today.getFullYear() === y && today.getMonth() === m && today.getDate() === d);
-
-  cell.className = `calendar-day-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'is-today' : ''}`;
-
-  // Day number badge
-  const numberBadge = document.createElement('div');
-  numberBadge.className = `day-number-badge ${isToday ? 'today' : ''}`;
-  numberBadge.innerText = d;
-  cell.appendChild(numberBadge);
-
-  // Events on this day
-  const events = rawAgendaData.filter(ev => {
-    if (!activeCategoryFilters.has(ev.kategori || 'Akademik')) return false;
-    return dateStr >= ev.tanggal_mulai && dateStr <= (ev.tanggal_selesai || ev.tanggal_mulai);
-  });
-
-  const maxVisible = 2;
-  events.slice(0, maxVisible).forEach(ev => {
-    const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-    const pill = document.createElement('div');
-    pill.className = 'event-bar-pill text-truncate';
-    pill.style.backgroundColor = conf.color;
-    pill.style.color = conf.textColor;
-    pill.innerText = ev.kegiatan;
-    pill.title = `${ev.kegiatan} (${conf.label})`;
-    pill.onclick = (e) => {
-      e.stopPropagation();
-      openEventModal(ev);
-    };
-    cell.appendChild(pill);
-  });
-
-  if (events.length > maxVisible) {
-    const moreLink = document.createElement('div');
-    moreLink.className = 'small text-muted fw-bold mt-1';
-    moreLink.style.fontSize = '10px';
-    moreLink.style.cursor = 'pointer';
-    moreLink.innerText = `+${events.length - maxVisible} lainnya`;
-    moreLink.onclick = (e) => {
-      e.stopPropagation();
-      activeDate = new Date(y, m, d);
-      switchView('day');
-    };
-    cell.appendChild(moreLink);
-  }
-
-  cell.onclick = () => {
-    activeDate = new Date(y, m, d);
-    if (events.length > 0) {
-      openEventModal(events[0]);
-    }
-  };
-
-  return cell;
-}
-
-// ─── WEEK VIEW ───
-function renderWeekView(year, month, day) {
-  document.getElementById('viewMonthContainer').classList.add('d-none');
-  document.getElementById('viewWeekContainer').classList.remove('d-none');
-  document.getElementById('viewDayContainer').classList.add('d-none');
-  const viewYr = document.getElementById('viewYearContainer');
-  if (viewYr) viewYr.classList.add('d-none');
-
-  const container = document.getElementById('weekGridDays');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const targetDate = new Date(year, month, day);
-  const dayOfWeek = targetDate.getDay();
-  const startOfWeek = new Date(targetDate);
-  startOfWeek.setDate(targetDate.getDate() - dayOfWeek);
-
-  const today = new Date();
-
-  for (let i = 0; i < 7; i++) {
-    const current = new Date(startOfWeek);
-    current.setDate(startOfWeek.getDate() + i);
-
-    const cy = current.getFullYear();
-    const cm = current.getMonth();
-    const cd = current.getDate();
-    const dateStr = `${cy}-${String(cm + 1).padStart(2, '0')}-${String(cd).padStart(2, '0')}`;
-    const isToday = (today.getFullYear() === cy && today.getMonth() === cm && today.getDate() === cd);
-
-    const events = rawAgendaData.filter(ev => {
-      if (!activeCategoryFilters.has(ev.kategori || 'Akademik')) return false;
-      return dateStr >= ev.tanggal_mulai && dateStr <= (ev.tanggal_selesai || ev.tanggal_mulai);
-    });
-
+  monthsSequence.forEach(({ year, month }) => {
     const col = document.createElement('div');
-    col.className = 'col-md';
+    col.className = 'col-12 col-md-6 col-lg-4';
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevMonthDays = new Date(year, month, 0).getDate();
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+    let daysHtml = '';
+    const monthEventsMap = new Map();
+
+    for (let cell = 0; cell < totalCells; cell++) {
+      let dayNum, cellYear = year, cellMonth = month, isOther = false;
+
+      if (cell < firstDay) {
+        dayNum = prevMonthDays - firstDay + cell + 1;
+        cellMonth = month - 1;
+        if (cellMonth < 0) { cellMonth = 11; cellYear = year - 1; }
+        isOther = true;
+      } else if (cell >= firstDay + daysInMonth) {
+        dayNum = cell - (firstDay + daysInMonth) + 1;
+        cellMonth = month + 1;
+        if (cellMonth > 11) { cellMonth = 0; cellYear = year + 1; }
+        isOther = true;
+      } else {
+        dayNum = cell - firstDay + 1;
+      }
+
+      const dateKey = formatDateKey(cellYear, cellMonth, dayNum);
+      const dayOfWeek = cell % 7;
+      const dayEvents = isOther ? [] : getEventsOnDate(dateKey, events);
+
+      dayEvents.forEach(ev => {
+        const uniqKey = `${ev.tanggal_mulai}|${ev.kegiatan}`;
+        if (!monthEventsMap.has(uniqKey)) monthEventsMap.set(uniqKey, ev);
+      });
+
+      let styleAttr = '';
+      let classes = ['ka-day-cell'];
+      if (isOther) classes.push('is-other-month');
+      if (dayOfWeek === 0) classes.push('is-sunday');
+      if (!isOther && dateKey === todayKey) classes.push('is-today');
+
+      let multiDot = '';
+      let titleAttr = '';
+      let onclickAttr = '';
+
+      if (dayEvents.length > 0) {
+        classes.push('has-event');
+        const primaryEv = dayEvents[0];
+        const conf = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
+        styleAttr = `style="background-color:${conf.bg};color:${conf.text};"`;
+        titleAttr = `title="${dayEvents.map(e => e.kegiatan).join(' · ').replace(/"/g, '&quot;')}"`;
+        onclickAttr = `onclick="openKaDateModal('${dateKey}')"`;
+        if (dayEvents.length > 1) {
+          multiDot = '<span class="ka-day-multi-dot"></span>';
+        }
+      }
+
+      daysHtml += `<div class="${classes.join(' ')}" ${styleAttr} ${titleAttr} ${onclickAttr}>${dayNum}${multiDot}</div>`;
+    }
+
+    // Catatan agenda di bawah kalender bulan ini
+    const monthNotes = Array.from(monthEventsMap.values()).sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
+    let notesHtml = '';
+    if (monthNotes.length === 0) {
+      notesHtml = `<div class="ka-note-empty">Tidak ada agenda terjadwal.</div>`;
+    } else {
+      monthNotes.forEach(ev => {
+        const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
+        const startDay = parseInt((ev.tanggal_mulai || '').split('-')[2] || '1', 10);
+        const endStr = ev.tanggal_selesai || ev.tanggal_mulai;
+        const endDay = parseInt((endStr || '').split('-')[2] || startDay, 10);
+        const dateLabel = ev.tanggal_mulai === endStr ? `${startDay}` : `${startDay}–${endDay}`;
+        const safeKey = (ev.tanggal_mulai || '').replace(/'/g, '');
+        notesHtml += `
+          <div class="ka-note-item" onclick="openKaDateModal('${safeKey}')">
+            <span class="ka-note-dot" style="background:${conf.badgeBg};"></span>
+            <span><strong>${dateLabel}:</strong> ${ev.kegiatan}</span>
+          </div>`;
+      });
+    }
+
     col.innerHTML = `
-      <div class="card h-100 border rounded-4 p-3 ${isToday ? 'border-warning shadow-sm' : 'bg-white'}" style="${isToday ? 'background-color: #fffdf0;' : ''}">
-        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
-          <span class="small fw-bold ${isToday ? 'text-dark' : 'text-muted'} text-uppercase">${dayNamesId[i].substring(0, 3)}</span>
-          <span class="day-number-badge ${isToday ? 'today' : ''}">${cd}</span>
+      <div class="ka-month-card">
+        <div class="ka-month-header">
+          <span class="ka-month-name">${monthNamesUpper[month]}</span>
+          <span class="ka-month-year">${year}</span>
         </div>
-        <div class="d-flex flex-column gap-1.5 overflow-auto" style="min-height: 220px;">
-          ${events.length === 0 ? '<div class="text-muted small py-3 text-center">-</div>' : ''}
-          ${events.map(ev => {
-            const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-            return `
-              <div class="event-bar-pill" style="background-color: ${conf.color}; color: ${conf.textColor};" onclick='openEventModal(${JSON.stringify(ev)})'>
-                ${ev.kegiatan}
-              </div>
-            `;
-          }).join('')}
+        <div class="ka-weekdays-row">
+          ${shortDays.map(d => `<div>${d}</div>`).join('')}
+        </div>
+        <div class="ka-days-grid">
+          ${daysHtml}
+        </div>
+        <div class="ka-month-notes">
+          ${notesHtml}
         </div>
       </div>
     `;
 
-    container.appendChild(col);
-  }
+    grid.appendChild(col);
+  });
 }
 
-// ─── DAY VIEW ───
-function renderDayView(year, month, day) {
-  document.getElementById('viewMonthContainer').classList.add('d-none');
-  document.getElementById('viewWeekContainer').classList.add('d-none');
-  document.getElementById('viewDayContainer').classList.remove('d-none');
-  const viewYr = document.getElementById('viewYearContainer');
-  if (viewYr) viewYr.classList.add('d-none');
+function renderScheduleTable() {
+  const tbody = document.getElementById('kaScheduleTableBody');
+  if (!tbody) return;
 
-  const container = document.getElementById('dayEventsContent');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  const events = rawAgendaData.filter(ev => {
-    if (!activeCategoryFilters.has(ev.kategori || 'Akademik')) return false;
-    return dateStr >= ev.tanggal_mulai && dateStr <= (ev.tanggal_selesai || ev.tanggal_mulai);
-  });
-
-  const header = document.createElement('div');
-  header.className = 'd-flex align-items-center justify-content-between pb-3 mb-4 border-bottom';
-  header.innerHTML = `
-    <div>
-      <h5 class="fw-bold text-dark mb-0">${dayNamesId[activeDate.getDay()]}, ${day} ${monthNamesId[month]} ${year}</h5>
-      <span class="text-muted small">Terdapat ${events.length} kegiatan akademik pada hari ini</span>
-    </div>
-    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="switchView('month')">
-      Kembali ke Tampilan Bulan
-    </button>
-  `;
-  container.appendChild(header);
+  const startBound = `${selectedStartYear}-09-01`;
+  const endBound = `${selectedStartYear + 1}-08-31`;
+  const events = getFilteredEvents()
+    .filter(ev => {
+      const s = ev.tanggal_mulai || '';
+      const e = ev.tanggal_selesai || s;
+      return e >= startBound && s <= endBound;
+    })
+    .sort((a, b) => (a.tanggal_mulai || '').localeCompare(b.tanggal_mulai || ''));
 
   if (events.length === 0) {
-    container.innerHTML += `
-      <div class="text-center py-5 text-muted bg-light rounded-4">
-        <i class="bi bi-calendar-check fs-2 text-secondary d-block mb-2"></i>
-        Tidak ada agenda akademik khusus pada tanggal ini.
-      </div>
-    `;
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada jadwal kegiatan untuk Tahun Akademik ${selectedStartYear}/${selectedStartYear + 1}.</td></tr>`;
     return;
   }
 
-  const list = document.createElement('div');
-  list.className = 'd-flex flex-column gap-3';
-  events.forEach(ev => {
+  tbody.innerHTML = events.map((ev, i) => {
     const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-    const item = document.createElement('div');
-    item.className = 'p-3 rounded-4 border bg-white shadow-xs d-flex align-items-center justify-content-between gap-3';
-    item.style.borderLeft = `5px solid ${conf.color} !important`;
-
-    item.innerHTML = `
-      <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
-          <span class="badge rounded-pill px-2.5 py-1" style="background-color: ${conf.bgLight}; color: ${conf.color};">
-            ● ${conf.label}
-          </span>
-          <span class="badge bg-light text-muted border rounded-pill px-2 py-0.5 small">Semester ${ev.semester || 'Ganjil'}</span>
-        </div>
-        <h6 class="fw-bold text-dark mb-1" style="font-size: 16px;">${ev.kegiatan}</h6>
-        <div class="text-muted small">${ev.keterangan || 'Jadwal resmi perkuliahan Universitas Ibnu Sina'}</div>
-      </div>
-      <div>
-        <span class="badge bg-light text-dark border rounded-3 px-3 py-2 small fw-semibold">
-          ${ev.tanggal_mulai} s/d ${ev.tanggal_selesai || ev.tanggal_mulai}
-        </span>
-      </div>
+    const tgl = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
+      ? `${formatIdDate(ev.tanggal_mulai)} – ${formatIdDate(ev.tanggal_selesai)}`
+      : formatIdDate(ev.tanggal_mulai);
+    return `
+      <tr style="cursor:pointer;" onclick="openKaDateModal('${ev.tanggal_mulai}')">
+        <td class="text-center fw-semibold">${i + 1}</td>
+        <td class="fw-semibold text-nowrap">${tgl}</td>
+        <td>
+          <div class="fw-bold text-dark">${ev.kegiatan}</div>
+          ${ev.keterangan ? `<div class="small text-muted">${ev.keterangan}</div>` : ''}
+        </td>
+        <td><span class="badge" style="background:${conf.badgeBg};">${conf.label}</span></td>
+        <td class="small text-muted">${ev.semester || '-'}</td>
+      </tr>
     `;
-    list.appendChild(item);
-  });
-
-  container.appendChild(list);
+  }).join('');
 }
 
-// ─── YEAR VIEW (TAMPILAN 12 BULAN GRID LENGKAP) ───
-function renderYearView(year) {
-  document.getElementById('viewMonthContainer').classList.add('d-none');
-  document.getElementById('viewWeekContainer').classList.add('d-none');
-  document.getElementById('viewDayContainer').classList.add('d-none');
-  const viewYr = document.getElementById('viewYearContainer');
-  if (viewYr) viewYr.classList.remove('d-none');
+function openKaDateModal(dateKey) {
+  const events = getEventsOnDate(dateKey, getFilteredEvents());
+  if (events.length === 0) return;
 
-  const headerYear = document.getElementById('yearViewHeaderYear');
-  if (headerYear) headerYear.innerText = year;
+  const titleEl = document.getElementById('kaModalDateTitle');
+  const bodyEl = document.getElementById('kaModalBody');
+  if (titleEl) titleEl.textContent = `Kegiatan Tanggal ${formatIdDate(dateKey)}`;
 
-  // Filter kegiatan pada tahun ini
-  const yearEvents = rawAgendaData.filter(ev => {
-    if (!activeCategoryFilters.has(ev.kategori || 'Akademik')) return false;
-    const startY = parseInt(ev.tanggal_mulai.substring(0, 4), 10);
-    const endY = parseInt((ev.tanggal_selesai || ev.tanggal_mulai).substring(0, 4), 10);
-    return year >= startY && year <= endY;
-  });
-
-  const totalBadge = document.getElementById('yearTotalEventsBadge');
-  if (totalBadge) totalBadge.innerText = `${yearEvents.length} Total Kegiatan`;
-
-  const container = document.getElementById('yearGridMonths');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const today = new Date();
-
-  // Iterasi 12 Bulan (0: Januari s/d 11: Desember)
-  for (let m = 0; m < 12; m++) {
-    const monthEvents = yearEvents.filter(ev => {
-      const startParts = ev.tanggal_mulai.split('-');
-      const endParts = (ev.tanggal_selesai || ev.tanggal_mulai).split('-');
-      const sY = parseInt(startParts[0], 10);
-      const sM = parseInt(startParts[1], 10) - 1;
-      const eY = parseInt(endParts[0], 10);
-      const eM = parseInt(endParts[1], 10) - 1;
-
-      const eventStart = new Date(sY, sM, 1);
-      const eventEnd = new Date(eY, eM + 1, 0);
-      const currentMonthStart = new Date(year, m, 1);
-      const currentMonthEnd = new Date(year, m + 1, 0);
-
-      return (currentMonthStart <= eventEnd && currentMonthEnd >= eventStart);
-    });
-
-    const firstDay = new Date(year, m, 1).getDay();
-    const lastDate = new Date(year, m + 1, 0).getDate();
-
-    let miniCellsHtml = '';
-    // Padding hari sebelum tanggal 1
-    for (let p = 0; p < firstDay; p++) {
-      miniCellsHtml += `<div class="year-mini-cell text-muted opacity-25"></div>`;
-    }
-
-    // Hari-hari dalam bulan m
-    for (let d = 1; d <= lastDate; d++) {
-      const dateStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const dayEvs = monthEvents.filter(ev => dateStr >= ev.tanggal_mulai && dateStr <= (ev.tanggal_selesai || ev.tanggal_mulai));
-      const isToday = (today.getFullYear() === year && today.getMonth() === m && today.getDate() === d);
-      const hasEv = dayEvs.length > 0;
-
-      let dotHtml = '';
-      if (hasEv) {
-        const conf = categoryConfigs[dayEvs[0].kategori] || categoryConfigs['Akademik'];
-        dotHtml = `<span class="year-dot-indicator" style="background-color: ${conf.color};"></span>`;
-      }
-
-      miniCellsHtml += `
-        <div class="year-mini-cell ${hasEv ? 'has-event' : 'text-dark'} ${isToday ? 'is-today' : ''}" 
-             ${hasEv ? `onclick='openEventModal(${JSON.stringify(dayEvs[0])})' title="${dayEvs[0].kegiatan}"` : ''}>
-          <span>${d}</span>
-          ${dotHtml}
+  if (bodyEl) {
+    bodyEl.innerHTML = events.map(ev => {
+      const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
+      const rangeText = ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai
+        ? `${formatIdDate(ev.tanggal_mulai)} – ${formatIdDate(ev.tanggal_selesai)}`
+        : formatIdDate(ev.tanggal_mulai);
+      return `
+        <div class="p-3 rounded-3 border mb-2" style="background:#f8faf9; border-left: 4px solid ${conf.badgeBg} !important;">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <span class="badge" style="background:${conf.badgeBg};">${conf.label}</span>
+            ${ev.semester ? `<span class="small text-muted fw-semibold">${ev.semester}</span>` : ''}
+          </div>
+          <div class="fw-bold text-dark mb-1">${ev.kegiatan}</div>
+          <div class="small text-muted"><i class="bi bi-calendar-range me-1 text-success"></i>${rangeText}</div>
+          ${ev.keterangan ? `<div class="small text-secondary mt-1">${ev.keterangan}</div>` : ''}
         </div>
       `;
-    }
+    }).join('');
+  }
 
-    const col = document.createElement('div');
-    col.className = 'col-lg-4 col-md-6';
-    col.innerHTML = `
-      <div class="card h-100 border year-month-card bg-white shadow-xs">
-        <div class="card-header bg-light border-bottom d-flex align-items-center justify-content-between py-2 px-3">
-          <h6 class="fw-bold mb-0 text-dark">
-            <i class="bi bi-calendar3 me-1.5 text-success"></i> ${monthNamesId[m]} ${year}
-          </h6>
-          <div class="d-flex align-items-center gap-1.5">
-            <span class="badge ${monthEvents.length > 0 ? 'bg-success' : 'bg-light text-muted border'} rounded-pill" style="font-size: 11px;">
-              ${monthEvents.length}
-            </span>
-            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0.5" style="font-size: 11px;" onclick="openMonthFromYear(${year}, ${m})" title="Buka Kalender Bulan Ini">
-              Buka <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-        <div class="card-body p-3">
-          <div class="year-mini-grid text-muted fw-semibold mb-1" style="font-size: 10px;">
-            <div style="color: #dc3545;">Min</div>
-            <div>Sen</div>
-            <div>Sel</div>
-            <div>Rab</div>
-            <div>Kam</div>
-            <div>Jum</div>
-            <div>Sab</div>
-          </div>
-          <div class="year-mini-grid mb-3">
-            ${miniCellsHtml}
-          </div>
-
-          <div class="border-top pt-2">
-            <div class="fw-semibold text-muted text-uppercase mb-1.5" style="font-size: 10px; letter-spacing: 0.5px;">Agenda ${monthNamesId[m]}:</div>
-            ${monthEvents.length === 0 ? '<div class="text-muted small py-1" style="font-size: 11px;">- Tidak ada agenda -</div>' : ''}
-            <div class="d-flex flex-column gap-1">
-              ${monthEvents.slice(0, 3).map(ev => {
-                const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-                return `
-                  <div class="p-1.5 rounded-2 d-flex align-items-center justify-content-between gap-1 text-truncate" 
-                       style="background-color: ${conf.bgLight}; cursor: pointer;" 
-                       onclick='openEventModal(${JSON.stringify(ev)})' 
-                       title="${ev.kegiatan}">
-                    <span class="text-truncate fw-semibold" style="font-size: 11px; color: #1e293b;">
-                      <span style="color: ${conf.color};">●</span> ${ev.kegiatan}
-                    </span>
-                    <span class="text-muted" style="font-size: 9px; white-space: nowrap;">${ev.tanggal_mulai.substring(5)}</span>
-                  </div>
-                `;
-              }).join('')}
-              ${monthEvents.length > 3 ? `
-                <div class="text-center mt-1">
-                  <a href="javascript:void(0)" class="small fw-bold text-success text-decoration-none" style="font-size: 11px;" onclick="openMonthFromYear(${year}, ${m})">
-                    +${monthEvents.length - 3} agenda lainnya <i class="bi bi-chevron-right"></i>
-                  </a>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-    container.appendChild(col);
+  const modalEl = document.getElementById('kaEventModal');
+  if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
   }
 }
 
-function openMonthFromYear(year, monthIdx) {
-  activeDate = new Date(year, monthIdx, 1);
-  switchView('month');
+function changeAcademicYear(yearVal) {
+  selectedStartYear = parseInt(yearVal, 10) || 2026;
+  renderTwelveMonths();
+  renderScheduleTable();
 }
 
-function jumpToYear(val) {
-  const y = parseInt(val, 10);
-  if (!isNaN(y)) {
-    activeDate.setFullYear(y);
-    renderMainCalendar();
-  }
-}
-
-// ─── NAVIGASI TOOLBAR ───
-function mainPrev() {
-  if (currentView === 'year') {
-    activeDate.setFullYear(activeDate.getFullYear() - 1);
-  } else if (currentView === 'month') {
-    activeDate.setMonth(activeDate.getMonth() - 1);
-  } else if (currentView === 'week') {
-    activeDate.setDate(activeDate.getDate() - 7);
-  } else {
-    activeDate.setDate(activeDate.getDate() - 1);
-  }
-  renderMainCalendar();
-}
-
-function mainNext() {
-  if (currentView === 'year') {
-    activeDate.setFullYear(activeDate.getFullYear() + 1);
-  } else if (currentView === 'month') {
-    activeDate.setMonth(activeDate.getMonth() + 1);
-  } else if (currentView === 'week') {
-    activeDate.setDate(activeDate.getDate() + 7);
-  } else {
-    activeDate.setDate(activeDate.getDate() + 1);
-  }
-  renderMainCalendar();
-}
-
-function mainToday() {
-  activeDate = new Date();
-  renderMainCalendar();
-}
-
-function switchView(viewName) {
-  currentView = viewName;
-
-  document.querySelectorAll('.view-btn').forEach(b => {
-    b.classList.remove('active', 'text-white');
-    b.style.backgroundColor = '';
-    b.style.borderColor = '';
+function switchKaMode(mode) {
+  ['grid', 'list', 'pdf'].forEach(m => {
+    const pane = document.getElementById('kaMode' + m.charAt(0).toUpperCase() + m.slice(1));
+    const btn = document.getElementById('btnTab' + m.charAt(0).toUpperCase() + m.slice(1));
+    if (pane) pane.classList.toggle('d-none', m !== mode);
+    if (btn) btn.classList.toggle('active', m === mode);
   });
-
-  const activeBtn = document.getElementById(`btnView${viewName.charAt(0).toUpperCase() + viewName.slice(1)}`);
-  if (activeBtn) {
-    activeBtn.classList.add('active', 'text-white');
-    activeBtn.style.backgroundColor = '#046B26';
-    activeBtn.style.borderColor = '#046B26';
-  }
-
-  renderMainCalendar();
-}
-
-// ─── MODAL DETAIL EVENT ───
-let detailModalInstance = null;
-
-function ensureModalInBody() {
-  const el = document.getElementById('eventDetailModal');
-  if (el && el.parentNode !== document.body) {
-    document.body.appendChild(el);
-  }
-}
-
-function getDetailModalInstance() {
-  const el = document.getElementById('eventDetailModal');
-  if (!el) return null;
-  ensureModalInBody();
-  if (!detailModalInstance) {
-    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-      if (bootstrap.Modal.getOrCreateInstance) {
-        detailModalInstance = bootstrap.Modal.getOrCreateInstance(el);
-      } else {
-        detailModalInstance = bootstrap.Modal.getInstance(el) || new bootstrap.Modal(el);
-      }
-    }
-  }
-  return detailModalInstance;
-}
-
-function openEventModal(ev) {
-  if (!ev) return;
-  ensureModalInBody();
-
-  const conf = categoryConfigs[ev.kategori] || categoryConfigs['Akademik'];
-  
-  const modalBadge = document.getElementById('modalEventBadge');
-  if (modalBadge) {
-    modalBadge.style.backgroundColor = conf.color;
-    modalBadge.style.color = conf.textColor;
-    modalBadge.innerText = conf.label;
-  }
-
-  const semEl = document.getElementById('modalEventSemester');
-  if (semEl) semEl.innerText = `Semester ${ev.semester || 'Gasal'}`;
-
-  const titleEl = document.getElementById('modalEventTitle');
-  if (titleEl) titleEl.innerText = ev.kegiatan;
-  
-  let dateText = ev.tanggal_mulai;
-  if (ev.tanggal_selesai && ev.tanggal_selesai !== ev.tanggal_mulai) {
-    dateText = `${ev.tanggal_mulai} s/d ${ev.tanggal_selesai}`;
-  }
-  const dateEl = document.getElementById('modalEventDate');
-  if (dateEl) dateEl.innerText = dateText;
-
-  const descEl = document.getElementById('modalEventDesc');
-  if (descEl) descEl.innerText = ev.keterangan || 'Agenda kegiatan resmi kalender akademik Universitas Ibnu Sina.';
-
-  const modal = getDetailModalInstance();
-  if (modal) {
-    modal.show();
-  } else if (window.$) {
-    $('#eventDetailModal').modal('show');
-  } else {
-    // Fallback jika bootstrap modal belum siap
-    const el = document.getElementById('eventDetailModal');
-    if (el) {
-      el.style.display = 'block';
-      el.classList.add('show');
-      document.body.classList.add('modal-open');
-    }
-  }
-}
-
-function closeEventModal() {
-  const el = document.getElementById('eventDetailModal');
-  if (el) {
-    try {
-      if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-        const inst = bootstrap.Modal.getInstance(el);
-        if (inst) {
-          inst.hide();
-        }
-      }
-    } catch (e) {}
-
-    try {
-      if (window.$ && typeof $(el).modal === 'function') {
-        $(el).modal('hide');
-      }
-    } catch (e) {}
-
-    // Fallback paksa sembunyikan modal agar tidak pernah stuck di layar
-    el.classList.remove('show');
-    el.style.display = 'none';
-    el.setAttribute('aria-hidden', 'true');
-    el.removeAttribute('aria-modal');
-  }
-
-  // Bersihkan semua backdrop dan kembalikan scrolling normal
-  document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
-  document.body.classList.remove('modal-open');
-  document.body.style.removeProperty('padding-right');
-  document.body.style.removeProperty('overflow');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  ensureModalInBody();
-  init();
-
-  const modalEl = document.getElementById('eventDetailModal');
-  if (modalEl) {
-    // Tutup jika klik area backdrop (di luar modal-content)
-    modalEl.addEventListener('click', function (e) {
-      if (e.target === this) {
-        closeEventModal();
-      }
-    });
-
-    // Cleanup saat event hidden bootstrap terpanggil
-    modalEl.addEventListener('hidden.bs.modal', function () {
-      document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
-      document.body.classList.remove('modal-open');
-      document.body.style.removeProperty('padding-right');
-      document.body.style.removeProperty('overflow');
-    });
+  const detectedYear = detectDefaultAcademicYear();
+  const selectEl = document.getElementById('kaAcademicYearSelect');
+  if (selectEl) {
+    const hasOpt = Array.from(selectEl.options).some(o => parseInt(o.value, 10) === detectedYear);
+    selectedStartYear = hasOpt ? detectedYear : 2026;
+    selectEl.value = String(selectedStartYear);
   }
-
-  // Tutup dengan tombol keyboard ESC
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
-      closeEventModal();
-    }
-  });
+  renderLegendBar();
+  renderTwelveMonths();
+  renderScheduleTable();
 });
 </script>
 @endsection
