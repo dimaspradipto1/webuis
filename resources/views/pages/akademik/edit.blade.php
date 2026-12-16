@@ -68,34 +68,38 @@
 
                     <div class="card-body p-4">
 
-                        {{-- Judul & Subjudul --}}
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label for="judul" class="form-label fw-semibold small text-dark">Judul Utama <span class="text-danger">*</span></label>
-                                <input type="text" id="judul" name="judul" class="form-control @error('judul') is-invalid @enderror" value="{{ old('judul', $item->judul) }}" placeholder="Contoh: {{ $pageTitle }}" required>
+                        @if($tipe === 'kalender')
+                            <input type="hidden" name="judul" value="{{ old('judul', $item->judul ?: 'Kalender Akademik Tahun Akademik 2026/2027') }}">
+                        @else
+                            {{-- Judul & Subjudul --}}
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="judul" class="form-label fw-semibold small text-dark">Judul Utama <span class="text-danger">*</span></label>
+                                    <input type="text" id="judul" name="judul" class="form-control @error('judul') is-invalid @enderror" value="{{ old('judul', $item->judul) }}" placeholder="Contoh: {{ $pageTitle }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="subjudul" class="form-label fw-semibold small text-dark">Subjudul / Ringkasan</label>
+                                    <input type="text" id="subjudul" name="subjudul" class="form-control @error('subjudul') is-invalid @enderror" value="{{ old('subjudul', $item->subjudul) }}" placeholder="Keterangan singkat pengantar...">
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="subjudul" class="form-label fw-semibold small text-dark">Subjudul / Ringkasan</label>
-                                <input type="text" id="subjudul" name="subjudul" class="form-control @error('subjudul') is-invalid @enderror" value="{{ old('subjudul', $item->subjudul) }}" placeholder="Keterangan singkat pengantar...">
+
+                            {{-- Link URL / Portal Eksternal (Opsional) --}}
+                            <div class="mb-3">
+                                <label for="link_url" class="form-label fw-semibold small text-dark">
+                                    <i class="bi bi-link-45deg text-primary"></i> Link Eksternal / Portal URL <span class="text-muted fw-normal">(Opsional - Terutama untuk SIAKAD/E-Learning)</span>
+                                </label>
+                                <input type="text" id="link_url" name="link_url" class="form-control @error('link_url') is-invalid @enderror" value="{{ old('link_url', $item->link_url) }}" placeholder="https://siakad.uis.ac.id">
+                                <div class="form-text small text-muted">Jika diisi, pengunjung yang mengklik menu dapat langsung diarahkan ke portal tersebut.</div>
                             </div>
-                        </div>
 
-                        {{-- Link URL / Portal Eksternal (Opsional) --}}
-                        <div class="mb-3">
-                            <label for="link_url" class="form-label fw-semibold small text-dark">
-                                <i class="bi bi-link-45deg text-primary"></i> Link Eksternal / Portal URL <span class="text-muted fw-normal">(Opsional - Terutama untuk SIAKAD/E-Learning)</span>
-                            </label>
-                            <input type="text" id="link_url" name="link_url" class="form-control @error('link_url') is-invalid @enderror" value="{{ old('link_url', $item->link_url) }}" placeholder="https://siakad.uis.ac.id">
-                            <div class="form-text small text-muted">Jika diisi, pengunjung yang mengklik menu dapat langsung diarahkan ke portal tersebut.</div>
-                        </div>
+                            {{-- Deskripsi Konten Lengkap --}}
+                            <div class="mb-4">
+                                <label for="deskripsi" class="form-label fw-semibold small text-dark">Konten / Keterangan Lengkap</label>
+                                <textarea id="deskripsi" name="deskripsi" class="form-control tinymce-editor @error('deskripsi') is-invalid @enderror" rows="10" placeholder="Tuliskan detail informasi, panduan, jadwal, atau instruksi akademik di sini...">{{ old('deskripsi', $item->deskripsi) }}</textarea>
+                            </div>
 
-                        {{-- Deskripsi Konten Lengkap --}}
-                        <div class="mb-4">
-                            <label for="deskripsi" class="form-label fw-semibold small text-dark">Konten / Keterangan Lengkap</label>
-                            <textarea id="deskripsi" name="deskripsi" class="form-control tinymce-editor @error('deskripsi') is-invalid @enderror" rows="10" placeholder="Tuliskan detail informasi, panduan, jadwal, atau instruksi akademik di sini...">{{ old('deskripsi', $item->deskripsi) }}</textarea>
-                        </div>
-
-                        <hr class="my-4 text-muted opacity-25">
+                            <hr class="my-4 text-muted opacity-25">
+                        @endif
 
                         {{-- Upload Dokumen & Banner --}}
                         <div class="row g-4 mb-4">
