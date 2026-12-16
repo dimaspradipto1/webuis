@@ -84,15 +84,18 @@
 
 <div class="card shadow-sm border-0 rounded-4">
     <div class="card-body p-4">
+        @php
+            $isProgramTabActive = session('active_tab') === 'program';
+        @endphp
         <!-- Tabs Navigasi -->
         <ul class="nav nav-pills kampus-tabs gap-2 mb-4" id="kampusTab" role="tablist">
             <li class="nav-item flex-grow-1" role="presentation">
-                <button class="nav-link active w-100" id="setting-tab" data-bs-toggle="tab" data-bs-target="#tab-setting" type="button" role="tab" aria-controls="tab-setting" aria-selected="true">
+                <button class="nav-link {{ !$isProgramTabActive ? 'active' : '' }} w-100" id="setting-tab" data-bs-toggle="tab" data-bs-target="#tab-setting" type="button" role="tab" aria-controls="tab-setting" aria-selected="{{ !$isProgramTabActive ? 'true' : 'false' }}">
                     <i class="bi bi-gear-fill"></i> Konten & Tentang Kampus Berdampak
                 </button>
             </li>
             <li class="nav-item flex-grow-1" role="presentation">
-                <button class="nav-link w-100" id="program-tab" data-bs-toggle="tab" data-bs-target="#tab-program" type="button" role="tab" aria-controls="tab-program" aria-selected="false">
+                <button class="nav-link {{ $isProgramTabActive ? 'active' : '' }} w-100" id="program-tab" data-bs-toggle="tab" data-bs-target="#tab-program" type="button" role="tab" aria-controls="tab-program" aria-selected="{{ $isProgramTabActive ? 'true' : 'false' }}">
                     <i class="bi bi-list-check"></i> Daftar Program Pilihan ({{ $programs->count() }})
                 </button>
             </li>
@@ -100,7 +103,7 @@
 
         <div class="tab-content" id="kampusTabContent">
             <!-- TAB 1: PENGATURAN TENTANG KAMPUS BERDAMPAK -->
-            <div class="tab-pane fade show active" id="tab-setting" role="tabpanel" aria-labelledby="setting-tab">
+            <div class="tab-pane fade {{ !$isProgramTabActive ? 'show active' : '' }}" id="tab-setting" role="tabpanel" aria-labelledby="setting-tab">
                 <form action="{{ route('kampus-berdampak.setting.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
@@ -185,11 +188,11 @@
             </div>
 
             <!-- TAB 2: DAFTAR PROGRAM PILIHAN -->
-            <div class="tab-pane fade" id="tab-program" role="tabpanel" aria-labelledby="program-tab">
+            <div class="tab-pane fade {{ $isProgramTabActive ? 'show active' : '' }}" id="tab-program" role="tabpanel" aria-labelledby="program-tab">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                     <div>
                         <h5 class="fw-bold mb-1">Daftar Program Pilihan (Accordion)</h5>
-                        <p class="text-muted small mb-0">Program-program yang ditampilkan pada kolom accordion sebelah kiri.</p>
+                        <p class="text-muted small mb-0">Program-program yang ditampilkan pada kolom accordion sebelah kiri beserta tautan dokumentasi Google Drive masing-masing.</p>
                     </div>
                     <button type="button" class="btn btn-success rounded-pill px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahProgram">
                         <i class="bi bi-plus-circle me-1"></i> Tambah Program Pilihan
@@ -200,12 +203,13 @@
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th style="width: 60px;" class="text-center">No</th>
+                                <th style="width: 55px;" class="text-center">No</th>
                                 <th>Nama Program</th>
                                 <th>Ringkasan / Rincian Penjelasan</th>
-                                <th style="width: 90px;" class="text-center">Urutan</th>
-                                <th style="width: 100px;" class="text-center">Status</th>
-                                <th style="width: 130px;" class="text-center">Aksi</th>
+                                <th style="width: 155px;" class="text-center">Link GDrive</th>
+                                <th style="width: 80px;" class="text-center">Urutan</th>
+                                <th style="width: 95px;" class="text-center">Status</th>
+                                <th style="width: 115px;" class="text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -216,9 +220,18 @@
                                     <span class="fw-bold text-dark">{{ $prog->nama_program }}</span>
                                 </td>
                                 <td>
-                                    <span class="text-muted small d-inline-block" style="max-width: 480px; line-height: 1.45;">
-                                        {{ Str::limit($prog->deskripsi, 130) ?: 'Belum ada rincian.' }}
+                                    <span class="text-muted small d-inline-block" style="max-width: 420px; line-height: 1.45;">
+                                        {{ Str::limit($prog->deskripsi, 120) ?: 'Belum ada rincian.' }}
                                     </span>
+                                </td>
+                                <td class="text-center">
+                                    @if(!empty($prog->link_dokumentasi))
+                                        <a href="{{ $prog->link_dokumentasi }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 12px;" title="{{ $prog->link_dokumentasi }}">
+                                            <i class="bi bi-google me-1"></i> Buka Link
+                                        </a>
+                                    @else
+                                        <span class="text-muted small">Belum diisi</span>
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border px-2 py-1">{{ $prog->urutan }}</span>
@@ -245,53 +258,9 @@
                                     </div>
                                 </td>
                             </tr>
-
-                            <!-- Modal Edit Program -->
-                            <div class="modal fade" id="modalEditProgram{{ $prog->id }}" tabindex="-1" aria-labelledby="modalEditLabel{{ $prog->id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered modal-lg">
-                                    <div class="modal-content border-0 shadow">
-                                        <form action="{{ route('kampus-berdampak.program.update', $prog->id) }}" method="POST">
-                                            @csrf
-                                            @method('PUT')
-                                            <div class="modal-header bg-success text-white">
-                                                <h5 class="modal-title fw-bold" id="modalEditLabel{{ $prog->id }}">
-                                                    <i class="bi bi-pencil-square me-1"></i> Edit Program Pilihan
-                                                </h5>
-                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body p-4">
-                                                <div class="mb-3">
-                                                    <label class="form-label fw-bold">Nama Program <span class="text-danger">*</span></label>
-                                                    <input type="text" name="nama_program" class="form-control" value="{{ $prog->nama_program }}" required>
-                                                </div>
-                                                <div class="mb-3">
-                                                    <label class="form-label fw-bold">Deskripsi / Rincian Program</label>
-                                                    <textarea name="deskripsi" class="form-control" rows="5" placeholder="Penjelasan lengkap saat accordion dibuka">{{ $prog->deskripsi }}</textarea>
-                                                </div>
-                                                <div class="row g-3">
-                                                    <div class="col-md-6">
-                                                        <label class="form-label fw-bold">Urutan Tampil</label>
-                                                        <input type="number" name="urutan" class="form-control" value="{{ $prog->urutan }}">
-                                                    </div>
-                                                    <div class="col-md-6 d-flex align-items-center mt-4">
-                                                        <div class="form-check form-switch fs-5">
-                                                            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $prog->id }}" {{ $prog->is_active ? 'checked' : '' }}>
-                                                            <label class="form-check-label fs-6 fw-semibold" for="activeSwitch{{ $prog->id }}">Status Aktif</label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer bg-light">
-                                                <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
-                                                <button type="submit" class="btn btn-success rounded-pill px-4">Simpan Perubahan</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
+                                <td colspan="7" class="text-center py-4 text-muted">
                                     <i class="bi bi-inbox fs-2 d-block mb-1"></i>
                                     Belum ada data program pilihan.
                                 </td>
@@ -304,6 +273,57 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Edit Program (diletakkan di luar tabel agar valid HTML) -->
+@foreach($programs as $prog)
+<div class="modal fade" id="modalEditProgram{{ $prog->id }}" tabindex="-1" aria-labelledby="modalEditLabel{{ $prog->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <form action="{{ route('kampus-berdampak.program.update', $prog->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold" id="modalEditLabel{{ $prog->id }}">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Program Pilihan
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Program <span class="text-danger">*</span></label>
+                        <input type="text" name="nama_program" class="form-control" value="{{ $prog->nama_program }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Deskripsi / Rincian Program</label>
+                        <textarea name="deskripsi" class="form-control" rows="5" placeholder="Penjelasan lengkap saat accordion dibuka">{{ $prog->deskripsi }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><i class="bi bi-link-45deg text-success"></i> Link Dokumentasi (Google Drive)</label>
+                        <input type="url" name="link_dokumentasi" class="form-control" value="{{ $prog->link_dokumentasi }}" placeholder="https://drive.google.com/drive/folders/...">
+                        <div class="form-text">Jika diisi, tombol <strong>Lihat Dokumentasi</strong> akan tampil di bawah deskripsi program ini pada halaman frontend.</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Urutan Tampil</label>
+                            <input type="number" name="urutan" class="form-control" value="{{ $prog->urutan }}">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center mt-4">
+                            <div class="form-check form-switch fs-5">
+                                <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $prog->id }}" {{ $prog->is_active ? 'checked' : '' }}>
+                                <label class="form-check-label fs-6 fw-semibold" for="activeSwitch{{ $prog->id }}">Status Aktif</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endforeach
 
 <!-- Modal Tambah Program -->
 <div class="modal fade" id="modalTambahProgram" tabindex="-1" aria-labelledby="modalTambahLabel" aria-hidden="true">
@@ -325,6 +345,11 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Deskripsi / Rincian Program</label>
                         <textarea name="deskripsi" class="form-control" rows="5" placeholder="Penjelasan lengkap saat accordion dibuka"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><i class="bi bi-link-45deg text-success"></i> Link Dokumentasi (Google Drive)</label>
+                        <input type="url" name="link_dokumentasi" class="form-control" placeholder="https://drive.google.com/drive/folders/...">
+                        <div class="form-text">Jika diisi, tombol <strong>Lihat Dokumentasi</strong> akan tampil di bawah deskripsi program ini pada halaman frontend.</div>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">

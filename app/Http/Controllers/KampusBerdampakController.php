@@ -76,6 +76,7 @@ class KampusBerdampakController extends Controller
         $validated = $request->validate([
             'nama_program' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'link_dokumentasi' => 'nullable|url|max:500',
             'urutan' => 'nullable|integer',
         ]);
 
@@ -84,7 +85,7 @@ class KampusBerdampakController extends Controller
 
         KampusBerdampakProgram::create($validated);
 
-        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan baru berhasil ditambahkan!');
+        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan baru berhasil ditambahkan!')->with('active_tab', 'program');
     }
 
     public function updateProgram(Request $request, KampusBerdampakProgram $program)
@@ -92,6 +93,7 @@ class KampusBerdampakController extends Controller
         $validated = $request->validate([
             'nama_program' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'link_dokumentasi' => 'nullable|url|max:500',
             'urutan' => 'nullable|integer',
         ]);
 
@@ -99,13 +101,13 @@ class KampusBerdampakController extends Controller
 
         $program->update($validated);
 
-        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan berhasil diperbarui!');
+        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan berhasil diperbarui!')->with('active_tab', 'program');
     }
 
     public function destroyProgram(KampusBerdampakProgram $program)
     {
         $program->delete();
 
-        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan berhasil dihapus!');
+        return redirect()->route('kampus-berdampak.index')->with('success', 'Program Pilihan berhasil dihapus!')->with('active_tab', 'program');
     }
 }

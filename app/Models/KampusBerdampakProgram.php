@@ -14,6 +14,7 @@ class KampusBerdampakProgram extends Model
     protected $fillable = [
         'nama_program',
         'deskripsi',
+        'link_dokumentasi',
         'urutan',
         'is_active',
     ];

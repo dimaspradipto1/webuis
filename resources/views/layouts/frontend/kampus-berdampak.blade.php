@@ -97,6 +97,30 @@
   .program-body-content p:last-child {
     margin-bottom: 0;
   }
+  .program-doc-action {
+    margin-top: 14px;
+  }
+  .btn-lihat-dokumentasi {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #046B26 !important;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+  .btn-lihat-dokumentasi:hover {
+    background-color: #046B26;
+    border-color: #046B26;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+  }
 
   /* Poster Box Kanan */
   .poster-card-wrap {
@@ -179,7 +203,16 @@
               </button>
               <div id="collapseProgram{{ $program->id }}" class="collapse {{ $isOpen ? 'show' : '' }}" data-bs-parent="#accordionProgramPilihan">
                 <div class="program-body-content">
-                  {!! nl2br(e($program->deskripsi)) !!}
+                  <div>{!! nl2br(e($program->deskripsi)) !!}</div>
+                  @if(!empty($program->link_dokumentasi))
+                    <div class="program-doc-action">
+                      <a href="{{ $program->link_dokumentasi }}" target="_blank" rel="noopener noreferrer" class="btn-lihat-dokumentasi">
+                        <i class="bi bi-folder2-open"></i>
+                        <span>Lihat Dokumentasi</span>
+                        <i class="bi bi-box-arrow-up-right" style="font-size: 11.5px;"></i>
+                      </a>
+                    </div>
+                  @endif
                 </div>
               </div>
             </div>
