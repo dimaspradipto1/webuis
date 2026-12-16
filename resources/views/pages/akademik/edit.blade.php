@@ -138,7 +138,7 @@
                                                 </div>
                                             </div>
                                             <div class="d-flex gap-1.5">
-                                                <a href="{{ $item->file_dokumen_url }}" target="_blank" class="btn btn-sm btn-outline-primary px-3 rounded-pill fw-semibold">
+                                                <a href="{{ $item->file_dokumen_url }}" target="_blank" class="btn btn-sm btn-outline-success px-3 rounded-pill fw-semibold shadow-none">
                                                     <i class="bi bi-eye me-1"></i> Unduh / Buka
                                                 </a>
                                             </div>
