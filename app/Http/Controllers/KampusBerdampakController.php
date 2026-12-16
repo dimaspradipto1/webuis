@@ -18,7 +18,7 @@ class KampusBerdampakController extends Controller
                 'judul_section' => 'Tentang Kampus Berdampak',
                 'tagline' => 'Menciptakan Perubahan Nyata untuk Masa Depan',
                 'deskripsi' => 'Merdeka Belajar Kampus Merdeka (MBKM) digaungkan sebagai upaya peningkatan pemahaman mahasiswa yang lebih teknis. Bekerjasama UIS dan Industry, Lembaga Pendidikan lainnya guna menciptakan program-program magang dan praktek kerja, yang membantu lulusan memperoleh pengalaman praktis dan memahami dunia kerja. Dari semua itu, tentu tujuannya untuk meningkatkan kompetensi lulusan, baik soft skills maupun hard skills, agar lebih siap dan relevan dengan kebutuhan zaman.',
-                'tombol_teks' => 'Download Panduan MBKM',
+                'tombol_teks' => 'Download Panduan',
                 'badge_status' => 'AKTIF 2024',
                 'is_active' => true,
             ]);

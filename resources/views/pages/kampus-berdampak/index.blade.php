@@ -123,9 +123,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Deskripsi Kampus Berdampak / MBKM <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold">Deskripsi Kampus Berdampak <span class="text-danger">*</span></label>
                                 <textarea name="deskripsi" class="form-control" rows="6" required>{{ old('deskripsi', $setting->deskripsi) }}</textarea>
-                                <div class="form-text">Teks penjelasan program Merdeka Belajar Kampus Merdeka di bawah poster.</div>
+                                <div class="form-text">Teks penjelasan program Kampus Berdampak di bawah poster.</div>
                             </div>
 
                             <div class="row g-3">
@@ -136,7 +136,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Teks Tombol Unduh</label>
-                                    <input type="text" name="tombol_teks" class="form-control" value="{{ old('tombol_teks', $setting->tombol_teks) }}" placeholder="Download Panduan MBKM">
+                                    <input type="text" name="tombol_teks" class="form-control" value="{{ old('tombol_teks', $setting->tombol_teks) }}" placeholder="Download Panduan">
                                 </div>
                             </div>
 
@@ -165,7 +165,7 @@
                             <!-- Upload File Panduan -->
                             <div class="card border bg-light rounded-3 p-3">
                                 <label class="form-label fw-bold d-flex align-items-center gap-1">
-                                    <i class="bi bi-file-earmark-pdf-fill text-danger"></i> File Panduan MBKM (PDF)
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger"></i> File Panduan (PDF)
                                 </label>
                                 @if(!empty($setting->file_panduan))
                                 <div class="alert alert-secondary py-2 px-3 small d-flex align-items-center justify-content-between mb-2">

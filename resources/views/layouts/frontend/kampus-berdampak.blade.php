@@ -255,9 +255,14 @@
           }
         @endphp
 
+        @php
+          $buttonText = trim(preg_replace('/\s*\bMBKM\b\s*/i', ' ', (string) ($setting->tombol_teks ?? '')));
+          $buttonText = $buttonText !== '' ? $buttonText : 'Download Panduan';
+        @endphp
+
         <div>
           <a href="{{ $downloadUrl }}" class="btn-download-mbkm" {{ $isExternal ? 'target="_blank" rel="noopener noreferrer"' : 'download' }}>
-            <span>{{ $setting->tombol_teks ?: 'Download Panduan MBKM' }}</span>
+            <span>{{ $buttonText }}</span>
             <i class="bi bi-chevron-right ms-1" style="font-size: 13px;"></i>
           </a>
         </div>
