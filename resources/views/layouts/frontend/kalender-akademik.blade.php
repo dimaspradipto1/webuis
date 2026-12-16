@@ -72,7 +72,7 @@
         </div>
       </div>
 
-      {{-- Toolbar Tab & Badge Tahun Akademik --}}
+      {{-- Toolbar Tab, Filter Semester & Badge Tahun Akademik --}}
       <div class="ka-subtoolbar">
         <div class="d-flex flex-wrap align-items-center gap-2">
           <button type="button" class="ka-tab-pill active" id="btnTabGrid" onclick="switchKaMode('grid')">
@@ -82,7 +82,23 @@
             <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
           </button>
         </div>
-        <div class="ka-year-badge" id="kaYearBadge">TAHUN AKADEMIK 2026 - 2027</div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {{-- Filter Semester (Semua / Ganjil Sept-Feb / Genap Mar-Agt) --}}
+          <div class="ka-semester-switcher" role="group" aria-label="Filter Semester">
+            <span class="ka-semester-label">Semester:</span>
+            <button type="button" class="ka-semester-btn active" data-semester="all" onclick="switchKaSemester('all')">
+              Semua
+            </button>
+            <button type="button" class="ka-semester-btn" data-semester="ganjil" onclick="switchKaSemester('ganjil')">
+              Ganjil (Sept - Feb)
+            </button>
+            <button type="button" class="ka-semester-btn" data-semester="genap" onclick="switchKaSemester('genap')">
+              Genap (Mar - Agt)
+            </button>
+          </div>
+          <div class="ka-year-badge" id="kaYearBadge">TAHUN AKADEMIK 2026 - 2027</div>
+        </div>
       </div>
 
       {{-- MODE 1: GRID 12 BULAN (3 KOLOM x 4 BARIS, SEPTEMBER - AGUSTUS) --}}
@@ -345,6 +361,47 @@
   letter-spacing: 0.6px;
   padding: 7px 16px;
   border-radius: 6px;
+}
+
+/* Semester Switcher Pill */
+.ka-semester-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 3px 5px 3px 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.ka-semester-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #046B26;
+  margin-right: 4px;
+}
+.ka-semester-btn {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.ka-semester-btn:hover {
+  color: #046B26;
+  background: #f0fdf4;
+}
+.ka-semester-btn.active {
+  background: #FED802;
+  color: #034e1c;
+  font-weight: 800;
 }
 
 /* Legend Bar */
@@ -633,6 +690,7 @@ const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'J
 const shortDays = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
 
 let selectedStartYear = 2026;
+let selectedSemester = 'all'; // 'all' | 'ganjil' | 'genap'
 let activeCategories = new Set(Object.keys(categoryConfigs));
 
 function detectDefaultAcademicYear() {
@@ -725,13 +783,15 @@ function renderTwelveMonths() {
   const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
   // Urutan Tahun Akademik: September (startYear) -> Agustus (startYear + 1)
-  const monthsSequence = [
+  const ganjilMonths = [
     { year: selectedStartYear, month: 8 },
     { year: selectedStartYear, month: 9 },
     { year: selectedStartYear, month: 10 },
     { year: selectedStartYear, month: 11 },
     { year: selectedStartYear + 1, month: 0 },
     { year: selectedStartYear + 1, month: 1 },
+  ];
+  const genapMonths = [
     { year: selectedStartYear + 1, month: 2 },
     { year: selectedStartYear + 1, month: 3 },
     { year: selectedStartYear + 1, month: 4 },
@@ -739,6 +799,9 @@ function renderTwelveMonths() {
     { year: selectedStartYear + 1, month: 6 },
     { year: selectedStartYear + 1, month: 7 },
   ];
+  const monthsSequence = selectedSemester === 'ganjil'
+    ? ganjilMonths
+    : (selectedSemester === 'genap' ? genapMonths : [...ganjilMonths, ...genapMonths]);
 
   const topLabel = document.getElementById('kaTopLabel');
   const yearBadge = document.getElementById('kaYearBadge');
@@ -855,8 +918,13 @@ function renderScheduleTable() {
   const tbody = document.getElementById('kaScheduleTableBody');
   if (!tbody) return;
 
-  const startBound = `${selectedStartYear}-09-01`;
-  const endBound = `${selectedStartYear + 1}-08-31`;
+  let startBound = `${selectedStartYear}-09-01`;
+  let endBound = `${selectedStartYear + 1}-08-31`;
+  if (selectedSemester === 'ganjil') {
+    endBound = `${selectedStartYear + 1}-02-29`;
+  } else if (selectedSemester === 'genap') {
+    startBound = `${selectedStartYear + 1}-03-01`;
+  }
   const events = getFilteredEvents()
     .filter(ev => {
       const s = ev.tanggal_mulai || '';
@@ -932,6 +1000,15 @@ function openKaDateModal(dateKey) {
 
 function changeAcademicYear(yearVal) {
   selectedStartYear = parseInt(yearVal, 10) || 2026;
+  renderTwelveMonths();
+  renderScheduleTable();
+}
+
+function switchKaSemester(semester) {
+  selectedSemester = semester || 'all';
+  document.querySelectorAll('.ka-semester-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-semester') === selectedSemester);
+  });
   renderTwelveMonths();
   renderScheduleTable();
 }
