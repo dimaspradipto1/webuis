@@ -554,20 +554,20 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   background: #8cc63f;
-  padding: 4px;
+  padding: 5px;
   gap: 4px;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 .ka-day-cell {
   background: #ffffff;
   aspect-ratio: 1 / 0.92;
-  min-height: 34px;
-  border-radius: 11px 0 11px 0;
+  min-height: 36px;
+  border-radius: 12px 0 12px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   color: #0f172a;
   position: relative;
@@ -744,13 +744,13 @@
 const rawAgendaData = @json($agendaItems);
 
 const categoryConfigs = {
-  'Perkuliahan':   { bg: '#ffff00', text: '#000000', badgeBg: '#10b981', label: 'Perkuliahan Aktif' },
-  'Registrasi':    { bg: '#38bdf8', text: '#0c4a6e', badgeBg: '#0284c7', label: 'Registrasi & KRS' },
-  'Ujian':         { bg: '#f59e0b', text: '#111827', badgeBg: '#d97706', label: 'Ujian (UTS / UAS)' },
+  'Perkuliahan':   { bg: '#fef016', text: '#0f172a', badgeBg: '#ca8a04', label: 'Perkuliahan Aktif' },
+  'Registrasi':    { bg: '#bae6fd', text: '#0c4a6e', badgeBg: '#0284c7', label: 'Registrasi & KRS' },
+  'Ujian':         { bg: 'linear-gradient(135deg, #fef016 50%, #f97316 50%)', solidBg: '#f97316', text: '#0f172a', badgeBg: '#ea580c', label: 'Ujian (UTS / UAS)' },
   'Libur':         { bg: '#ffffff', text: '#dc2626', badgeBg: '#dc2626', label: 'Libur / Cuti' },
-  'Wisuda':        { bg: '#9333ea', text: '#ffffff', badgeBg: '#7e22ce', label: 'Wisuda / Yudisium' },
-  'Akademik':      { bg: '#22c55e', text: '#ffffff', badgeBg: '#16a34a', label: 'Kegiatan Akademik' },
-  'Kemahasiswaan': { bg: '#ec4899', text: '#ffffff', badgeBg: '#db2777', label: 'Kemahasiswaan' }
+  'Wisuda':        { bg: '#6d28d9', text: '#ffffff', badgeBg: '#6d28d9', label: 'Wisuda / Yudisium' },
+  'Akademik':      { bg: '#fef08a', text: '#1e293b', badgeBg: '#046B26', label: 'Kegiatan Akademik' },
+  'Kemahasiswaan': { bg: '#2563eb', text: '#ffffff', badgeBg: '#2563eb', label: 'Kemahasiswaan' }
 };
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
@@ -930,10 +930,36 @@ function renderTwelveMonths() {
 
       if (dayEvents.length > 0) {
         classes.push('has-event');
-        const primaryEv = dayEvents[0];
-        const conf = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
-        styleAttr = `style="background-color:${conf.bg};color:${conf.text};"`;
-        titleAttr = `title="${dayEvents.map(e => e.kegiatan).join(' · ').replace(/"/g, '&quot;')}"`;
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+        // Prioritaskan event 1 hari / khusus (mis. Wisuda, Libur, Ujian) agar tidak tenggelam oleh rentang panjang
+        const sortedDayEvents = [...dayEvents].sort((a, b) => {
+          const spanA = (a.tanggal_selesai || a.tanggal_mulai || '') === (a.tanggal_mulai || '') ? 0 : 1;
+          const spanB = (b.tanggal_selesai || b.tanggal_mulai || '') === (b.tanggal_mulai || '') ? 0 : 1;
+          return spanA - spanB;
+        });
+
+        const primaryEv = sortedDayEvents[0];
+        const isSingleDaySpecial = (primaryEv.tanggal_selesai || primaryEv.tanggal_mulai) === primaryEv.tanggal_mulai
+          || primaryEv.kategori === 'Wisuda'
+          || primaryEv.kategori === 'Libur';
+
+        // Pertahankan ritme warna weekend (Minggu putih-merah, Sabtu merah-putih) seperti acuan AMIKOM
+        // kecuali untuk agenda khusus 1 hari / Wisuda
+        if (!isWeekend || isSingleDaySpecial) {
+          const conf1 = categoryConfigs[primaryEv.kategori] || categoryConfigs['Akademik'];
+          if (sortedDayEvents.length > 1 && sortedDayEvents[1].kategori !== primaryEv.kategori) {
+            const conf2 = categoryConfigs[sortedDayEvents[1].kategori] || categoryConfigs['Akademik'];
+            const c1 = conf1.solidBg || (conf1.bg.startsWith('#') ? conf1.bg : '#fef016');
+            const c2 = conf2.solidBg || (conf2.bg.startsWith('#') ? conf2.bg : '#f97316');
+            styleAttr = `style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%);color:${conf1.text};"`;
+          } else {
+            const bgProp = conf1.bg.includes('gradient') ? `background:${conf1.bg}` : `background-color:${conf1.bg}`;
+            styleAttr = `style="${bgProp};color:${conf1.text};"`;
+          }
+        }
+
+        titleAttr = `title="${sortedDayEvents.map(e => e.kegiatan).join(' · ').replace(/"/g, '&quot;')}"`;
         onclickAttr = `onclick="openKaDateModal('${dateKey}')"`;
         if (dayEvents.length > 1) {
           multiDot = '<span class="ka-day-multi-dot"></span>';
