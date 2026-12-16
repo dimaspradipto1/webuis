@@ -447,140 +447,182 @@
   background: #ffffff;
 }
 
-/* Month Card (Acuan Poster Kalender) */
+/* Month Card (Desain Persis Acuan Leaf-Corner & Bingkai Hijau) */
 .ka-month-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   overflow: hidden;
   background: #ffffff;
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 10px 10px 8px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
 }
 .ka-month-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: 8px 12px 6px;
-  border-bottom: 2px solid #046B26;
+  padding: 2px 2px 8px;
   background: #ffffff;
+}
+.ka-month-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ka-month-num-badge {
+  background: #dc2626;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 5px;
+  line-height: 1.1;
 }
 .ka-month-name {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 900;
   color: #046B26;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
 }
 .ka-month-year {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-  color: #1e293b;
+  font-size: 16px;
+  font-weight: 900;
+  color: #046B26;
 }
 
+/* 7 Kotak Nama Hari Terpisah dengan Garis Atas */
 .ka-weekdays-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: #046B26;
-  color: #ffffff;
-  text-align: center;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  gap: 3px;
+  margin-bottom: 5px;
 }
 .ka-weekdays-row div {
-  padding: 4px 2px;
-  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #046B26;
+  border-radius: 4px;
+  color: #046B26;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 4px 1px;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
 }
-.ka-weekdays-row div:first-child {
-  background: #dc2626;
-}
+.ka-weekdays-row div:first-child,
 .ka-weekdays-row div:last-child {
-  border-right: none;
+  border-top-color: #dc2626;
+  color: #dc2626;
 }
 
+/* Bingkai Hijau Grid Tanggal & Sel Sudut Daun */
 .ka-days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: #cbd5e1;
-  gap: 1px;
-  border-bottom: 1px solid #cbd5e1;
+  background: #8cc63f;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 8px;
 }
 .ka-day-cell {
   background: #ffffff;
-  min-height: 31px;
+  aspect-ratio: 1 / 0.92;
+  min-height: 34px;
+  border-radius: 11px 0 11px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 900;
   color: #0f172a;
   position: relative;
-  transition: filter 0.15s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 .ka-day-cell.is-other-month {
-  color: #cbd5e1;
-  background: #f8fafc;
-  font-weight: 600;
+  color: #9ca3af;
+  background: #e9ecef;
+  font-weight: 800;
 }
 .ka-day-cell.is-sunday:not(.is-other-month) {
+  background: #ffffff;
   color: #dc2626;
+}
+.ka-day-cell.is-saturday:not(.is-other-month) {
+  background: #ef0000;
+  color: #ffffff;
 }
 .ka-day-cell.has-event {
   cursor: pointer;
 }
 .ka-day-cell.has-event:hover {
-  filter: brightness(0.92);
+  transform: scale(1.06);
+  filter: brightness(0.95);
   z-index: 2;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
 }
 .ka-day-cell.is-today {
-  box-shadow: inset 0 0 0 2px #0f172a;
+  box-shadow: inset 0 0 0 2.5px #034e1c;
 }
 .ka-day-multi-dot {
   position: absolute;
   bottom: 2px;
-  right: 3px;
+  left: 4px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 23, 42, 0.7);
 }
 
-/* Footnotes di bawah tiap bulan (persis acuan) */
+/* Footnotes 2-Kolom Kotak Putih di Bawah Tiap Bulan (Persis Acuan) */
 .ka-month-notes {
-  padding: 7px 10px 8px;
-  background: #fafcfb;
-  font-size: 10.5px;
-  line-height: 1.45;
-  color: #334155;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-top: 7px;
   flex-grow: 1;
+  align-content: start;
 }
 .ka-note-item {
+  background: #ffffff;
+  border: 1px solid #eef2f6;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: #b91c1c;
+  font-weight: 600;
   display: flex;
   align-items: flex-start;
-  gap: 5px;
-  margin-bottom: 3px;
+  gap: 4px;
   cursor: pointer;
-  border-radius: 4px;
-  padding: 1px 3px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .ka-note-item:hover {
-  background: #eef7f0;
+  background: #f0fdf4;
+  border-color: #8cc63f;
 }
 .ka-note-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 2px;
-  margin-top: 4px;
+  margin-top: 3px;
   flex-shrink: 0;
 }
 .ka-note-empty {
+  grid-column: 1 / -1;
   color: #94a3b8;
   font-style: italic;
-  font-size: 10.5px;
+  font-size: 10px;
+  padding: 3px 2px;
 }
 
 /* Table List Mode */
@@ -676,10 +718,10 @@
 const rawAgendaData = @json($agendaItems);
 
 const categoryConfigs = {
-  'Perkuliahan':   { bg: '#e6f419', text: '#111827', badgeBg: '#10b981', label: 'Perkuliahan Aktif' },
+  'Perkuliahan':   { bg: '#ffff00', text: '#000000', badgeBg: '#10b981', label: 'Perkuliahan Aktif' },
   'Registrasi':    { bg: '#38bdf8', text: '#0c4a6e', badgeBg: '#0284c7', label: 'Registrasi & KRS' },
   'Ujian':         { bg: '#f59e0b', text: '#111827', badgeBg: '#d97706', label: 'Ujian (UTS / UAS)' },
-  'Libur':         { bg: '#ef4444', text: '#ffffff', badgeBg: '#dc2626', label: 'Libur / Cuti' },
+  'Libur':         { bg: '#ffffff', text: '#dc2626', badgeBg: '#dc2626', label: 'Libur / Cuti' },
   'Wisuda':        { bg: '#9333ea', text: '#ffffff', badgeBg: '#7e22ce', label: 'Wisuda / Yudisium' },
   'Akademik':      { bg: '#22c55e', text: '#ffffff', badgeBg: '#16a34a', label: 'Kegiatan Akademik' },
   'Kemahasiswaan': { bg: '#ec4899', text: '#ffffff', badgeBg: '#db2777', label: 'Kemahasiswaan' }
@@ -687,7 +729,7 @@ const categoryConfigs = {
 
 const monthNamesUpper = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const shortDays = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+const shortDays = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
 
 let selectedStartYear = 2026;
 let selectedSemester = 'all'; // 'all' | 'ganjil' | 'genap'
@@ -782,22 +824,22 @@ function renderTwelveMonths() {
   const today = new Date();
   const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
-  // Urutan Tahun Akademik: September (startYear) -> Agustus (startYear + 1)
+  // Urutan Tahun Akademik: September (01) -> Agustus (12)
   const ganjilMonths = [
-    { year: selectedStartYear, month: 8 },
-    { year: selectedStartYear, month: 9 },
-    { year: selectedStartYear, month: 10 },
-    { year: selectedStartYear, month: 11 },
-    { year: selectedStartYear + 1, month: 0 },
-    { year: selectedStartYear + 1, month: 1 },
+    { year: selectedStartYear, month: 8, orderNum: '01' },
+    { year: selectedStartYear, month: 9, orderNum: '02' },
+    { year: selectedStartYear, month: 10, orderNum: '03' },
+    { year: selectedStartYear, month: 11, orderNum: '04' },
+    { year: selectedStartYear + 1, month: 0, orderNum: '05' },
+    { year: selectedStartYear + 1, month: 1, orderNum: '06' },
   ];
   const genapMonths = [
-    { year: selectedStartYear + 1, month: 2 },
-    { year: selectedStartYear + 1, month: 3 },
-    { year: selectedStartYear + 1, month: 4 },
-    { year: selectedStartYear + 1, month: 5 },
-    { year: selectedStartYear + 1, month: 6 },
-    { year: selectedStartYear + 1, month: 7 },
+    { year: selectedStartYear + 1, month: 2, orderNum: '07' },
+    { year: selectedStartYear + 1, month: 3, orderNum: '08' },
+    { year: selectedStartYear + 1, month: 4, orderNum: '09' },
+    { year: selectedStartYear + 1, month: 5, orderNum: '10' },
+    { year: selectedStartYear + 1, month: 6, orderNum: '11' },
+    { year: selectedStartYear + 1, month: 7, orderNum: '12' },
   ];
   const monthsSequence = selectedSemester === 'ganjil'
     ? ganjilMonths
@@ -808,7 +850,7 @@ function renderTwelveMonths() {
   if (topLabel) topLabel.textContent = `KALENDER AKADEMIK ${selectedStartYear}/${selectedStartYear + 1}:`;
   if (yearBadge) yearBadge.textContent = `TAHUN AKADEMIK ${selectedStartYear} - ${selectedStartYear + 1}`;
 
-  monthsSequence.forEach(({ year, month }) => {
+  monthsSequence.forEach(({ year, month, orderNum }) => {
     const col = document.createElement('div');
     col.className = 'col-12 col-md-6 col-lg-4';
 
@@ -850,6 +892,7 @@ function renderTwelveMonths() {
       let classes = ['ka-day-cell'];
       if (isOther) classes.push('is-other-month');
       if (dayOfWeek === 0) classes.push('is-sunday');
+      if (dayOfWeek === 6) classes.push('is-saturday');
       if (!isOther && dateKey === todayKey) classes.push('is-today');
 
       let multiDot = '';
@@ -895,7 +938,10 @@ function renderTwelveMonths() {
     col.innerHTML = `
       <div class="ka-month-card">
         <div class="ka-month-header">
-          <span class="ka-month-name">${monthNamesUpper[month]}</span>
+          <div class="ka-month-title-group">
+            <span class="ka-month-num-badge">${orderNum}</span>
+            <span class="ka-month-name">${monthNamesUpper[month]}</span>
+          </div>
           <span class="ka-month-year">${year}</span>
         </div>
         <div class="ka-weekdays-row">
