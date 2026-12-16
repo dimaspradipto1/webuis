@@ -266,9 +266,10 @@
   width: 58px;
   height: 58px;
   object-fit: contain;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 4px;
+  background: #ffffff;
+  padding: 5px;
   border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 .ka-kop-univ-sub {
   font-size: 11px;
@@ -1580,7 +1581,7 @@ async function downloadKalenderPosterPdf() {
     exportRoot.innerHTML = `
       <div style="background:linear-gradient(135deg,#034e1c 0%,#046B26 60%,#0a7d30 100%);border-bottom:5px solid #FED802;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;color:#ffffff;">
         <div style="display:flex;align-items:center;gap:14px;">
-          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:56px;height:56px;object-fit:contain;background:rgba(255,255,255,0.12);padding:4px;border-radius:10px;">
+          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" style="width:56px;height:56px;object-fit:contain;background:#ffffff;padding:5px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.18);">
           <div>
             <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#FED802;">UNIVERSITAS</div>
             <div style="font-size:22px;font-weight:800;color:#ffffff;line-height:1.1;">IBNU SINA</div>
