@@ -640,7 +640,7 @@
             <div class="aka-toolbar">
                 <div class="aka-segmented" role="tablist" aria-label="Filter Semester">
                     <button type="button" class="aka-seg-btn is-active admin-sem-btn" data-sem="all" onclick="filterAdminAgenda('all', this)">Semua</button>
-                    <button type="button" class="aka-seg-btn admin-sem-btn" data-sem="Ganjil" onclick="filterAdminAgenda('Ganjil', this)">Ganjil (Sept–Feb)</button>
+                    <button type="button" class="aka-seg-btn admin-sem-btn" data-sem="Ganjil" onclick="filterAdminAgenda('Ganjil', this)">Gasal (Sept–Feb)</button>
                     <button type="button" class="aka-seg-btn admin-sem-btn" data-sem="Genap" onclick="filterAdminAgenda('Genap', this)">Genap (Mar–Agt)</button>
                 </div>
 
@@ -697,7 +697,7 @@
                                 <td>
                                     <select name="agenda_items[{{ $i }}][semester]" class="aka-cell-select"
                                             onchange="this.closest('tr').setAttribute('data-semester', this.value); applyAdminAgendaFilters();">
-                                        <option value="Ganjil" {{ ($ag['semester'] ?? '') === 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
+                                        <option value="Ganjil" {{ ($ag['semester'] ?? '') === 'Ganjil' ? 'selected' : '' }}>Gasal</option>
                                         <option value="Genap" {{ ($ag['semester'] ?? '') === 'Genap' ? 'selected' : '' }}>Genap</option>
                                     </select>
                                 </td>
@@ -908,7 +908,7 @@ function tambahBarisAgenda() {
         </td>
         <td>
             <select name="agenda_items[${agendaIndex}][semester]" class="aka-cell-select" onchange="this.closest('tr').setAttribute('data-semester', this.value); applyAdminAgendaFilters();">
-                <option value="Ganjil" ${defaultSem === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+                <option value="Ganjil" ${defaultSem === 'Ganjil' ? 'selected' : ''}>Gasal</option>
                 <option value="Genap" ${defaultSem === 'Genap' ? 'selected' : ''}>Genap</option>
             </select>
         </td>

@@ -55,7 +55,7 @@
           <div class="ka-semester-switcher" role="group" aria-label="Filter Semester">
             <span class="ka-semester-label">Semester:</span>
             <button type="button" class="ka-semester-btn active" data-semester="ganjil" onclick="switchKaSemester('ganjil')">
-              Ganjil (Sept - Feb)
+              Gasal (Sept - Feb)
             </button>
             <button type="button" class="ka-semester-btn" data-semester="genap" onclick="switchKaSemester('genap')">
               Genap (Mar - Agt)
@@ -995,7 +995,7 @@ function renderTwelveMonths() {
   const topLabel = document.getElementById('kaTopLabel');
   const yearBadge = document.getElementById('kaYearBadge');
   const semSuffix = selectedSemester === 'ganjil'
-    ? ' — SEMESTER GANJIL (SEPT - FEB)'
+    ? ' — SEMESTER GASAL (SEPT - FEB)'
     : (selectedSemester === 'genap' ? ' — SEMESTER GENAP (MAR - AGT)' : '');
   if (topLabel) topLabel.textContent = `KALENDER AKADEMIK ${selectedStartYear}/${selectedStartYear + 1}:`;
   if (yearBadge) yearBadge.textContent = `TAHUN AKADEMIK ${selectedStartYear} - ${selectedStartYear + 1}${semSuffix}`;
@@ -1293,7 +1293,7 @@ function renderScheduleTable() {
           ${ev.keterangan ? `<div class="small text-muted">${ev.keterangan}</div>` : ''}
         </td>
         <td><span class="badge" style="background:${conf.badgeBg};">${conf.label}</span></td>
-        <td class="small text-muted">${ev.semester || '-'}</td>
+        <td class="small text-muted">${(ev.semester === 'Ganjil' ? 'Gasal' : (ev.semester || '-'))}</td>
       </tr>
     `;
   }).join('');
@@ -1525,8 +1525,8 @@ async function downloadKalenderPosterPdf() {
     const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
     const isGenap = selectedSemester === 'genap';
-    const semesterLabel = isGenap ? 'SEMESTER GENAP (MARET - AGUSTUS)' : 'SEMESTER GANJIL (SEPTEMBER - FEBRUARI)';
-    const semesterSlug = isGenap ? 'Genap' : 'Ganjil';
+    const semesterLabel = isGenap ? 'SEMESTER GENAP (MARET - AGUSTUS)' : 'SEMESTER GASAL (SEPTEMBER - FEBRUARI)';
+    const semesterSlug = isGenap ? 'Genap' : 'Gasal';
 
     const targetMonths = isGenap
       ? [
