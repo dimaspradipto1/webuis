@@ -81,18 +81,8 @@
           <button type="button" class="ka-tab-pill" id="btnTabList" onclick="switchKaMode('list')">
             <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
           </button>
-          @if($item->file_dokumen_url)
-            <button type="button" class="ka-tab-pill" id="btnTabPdf" onclick="switchKaMode('pdf')">
-              <i class="bi bi-file-earmark-pdf me-1"></i> Pratinjau Dokumen PDF
-            </button>
-          @endif
         </div>
         <div class="ka-year-badge" id="kaYearBadge">TAHUN AKADEMIK 2026 - 2027</div>
-      </div>
-
-      {{-- Legenda Warna Kategori (Bisa Diklik untuk Filter) --}}
-      <div class="ka-legend-bar" id="kaLegendBar">
-        {{-- Diisi via JS --}}
       </div>
 
       {{-- MODE 1: GRID 12 BULAN (3 KOLOM x 4 BARIS, SEPTEMBER - AGUSTUS) --}}
@@ -121,15 +111,6 @@
           </table>
         </div>
       </div>
-
-      {{-- MODE 3: PRATINJAU PDF LANGSUNG --}}
-      @if($item->file_dokumen_url)
-        <div id="kaModePdf" class="ka-grid-body d-none">
-          <div class="ratio" style="--bs-aspect-ratio: 110%; max-height: 820px;">
-            <iframe src="{{ $item->file_dokumen_url }}" title="Dokumen Kalender Akademik UIS" class="rounded border w-100 h-100"></iframe>
-          </div>
-        </div>
-      @endif
 
       {{-- Tombol Cepat Mengambang (Print & Download PDF) di Pojok Kanan Bawah Frame --}}
       <div class="ka-floating-actions no-print">
@@ -950,7 +931,7 @@ function changeAcademicYear(yearVal) {
 }
 
 function switchKaMode(mode) {
-  ['grid', 'list', 'pdf'].forEach(m => {
+  ['grid', 'list'].forEach(m => {
     const pane = document.getElementById('kaMode' + m.charAt(0).toUpperCase() + m.slice(1));
     const btn = document.getElementById('btnTab' + m.charAt(0).toUpperCase() + m.slice(1));
     if (pane) pane.classList.toggle('d-none', m !== mode);
@@ -966,7 +947,6 @@ document.addEventListener('DOMContentLoaded', () => {
     selectedStartYear = hasOpt ? detectedYear : 2026;
     selectEl.value = String(selectedStartYear);
   }
-  renderLegendBar();
   renderTwelveMonths();
   renderScheduleTable();
 });
