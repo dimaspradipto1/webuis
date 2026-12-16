@@ -18,7 +18,7 @@
 ])
 
 <section class="py-5 kalender-page-section">
-  <div class="container" style="max-width: 1140px;">
+  <div class="container-xxl" style="max-width: 1340px;">
 
     @if(!$item->is_active)
       <div class="alert alert-warning border-0 rounded-3 shadow-sm p-3 mb-4 d-flex align-items-center gap-3">
@@ -72,19 +72,20 @@
         </div>
       </div>
 
-      {{-- Toolbar Tab, Filter Semester & Badge Tahun Akademik --}}
+      {{-- Toolbar 2 Baris Persis Acuan: Baris 1 (Tab Kiri + Semester Kanan), Baris 2 (Banner Tahun Akademik) --}}
       <div class="ka-subtoolbar">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <button type="button" class="ka-tab-pill active" id="btnTabGrid" onclick="switchKaMode('grid')">
-            <i class="bi bi-calendar3 me-1"></i> Sarjana &amp; Pascasarjana (12 Bulan)
-          </button>
-          <button type="button" class="ka-tab-pill" id="btnTabList" onclick="switchKaMode('list')">
-            <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
-          </button>
-        </div>
+        <div class="ka-subtoolbar-top">
+          {{-- Kapsul Tab Kiri --}}
+          <div class="ka-tab-group" role="tablist">
+            <button type="button" class="ka-tab-pill active" id="btnTabGrid" onclick="switchKaMode('grid')">
+              <i class="bi bi-calendar3 me-1"></i> Sarjana &amp; Pascasarjana (12 Bulan)
+            </button>
+            <button type="button" class="ka-tab-pill" id="btnTabList" onclick="switchKaMode('list')">
+              <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
+            </button>
+          </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          {{-- Filter Semester (Semua / Ganjil Sept-Feb / Genap Mar-Agt) --}}
+          {{-- Kapsul Filter Semester Kanan --}}
           <div class="ka-semester-switcher" role="group" aria-label="Filter Semester">
             <span class="ka-semester-label">Semester:</span>
             <button type="button" class="ka-semester-btn active" data-semester="all" onclick="switchKaSemester('all')">
@@ -97,6 +98,10 @@
               Genap (Mar - Agt)
             </button>
           </div>
+        </div>
+
+        {{-- Baris 2: Strip Tahun Akademik dengan Garis Aksen Emas Kiri --}}
+        <div class="ka-subtoolbar-bottom">
           <div class="ka-year-badge" id="kaYearBadge">TAHUN AKADEMIK 2026 - 2027</div>
         </div>
       </div>
@@ -321,46 +326,70 @@
   margin-top: 2px;
 }
 
-/* Sub Toolbar */
+/* Sub Toolbar (2 Baris Persis Acuan) */
 .ka-subtoolbar {
   background: #f8faf9;
   border-bottom: 1px solid #e2e8f0;
-  padding: 12px 24px;
+  padding: 16px 24px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ka-subtoolbar-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+}
+.ka-subtoolbar-bottom {
+  display: flex;
+  align-items: center;
+}
+.ka-tab-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .ka-tab-pill {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  border: none;
+  background: transparent;
   color: #334155;
-  font-size: 12.5px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
   font-weight: 700;
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .ka-tab-pill:hover {
-  border-color: #046B26;
   color: #046B26;
+  background: #f0fdf4;
 }
 .ka-tab-pill.active {
   background: #046B26;
-  border-color: #046B26;
   color: #ffffff;
+  box-shadow: 0 3px 10px rgba(4, 107, 38, 0.22);
 }
 .ka-year-badge {
-  background: #034e1c;
-  color: #FED802;
+  background: #046B26;
+  color: #ffffff;
+  border-left: 4px solid #FED802;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 0.6px;
-  padding: 7px 16px;
+  letter-spacing: 0.7px;
+  padding: 9px 22px;
   border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(4, 107, 38, 0.18);
+  text-transform: uppercase;
 }
 
 /* Semester Switcher Pill */
@@ -370,14 +399,14 @@
   align-items: center;
   gap: 4px;
   background: #ffffff;
-  border: 1px solid #d1d5db;
+  border: 1px solid #fde68a;
   border-radius: 999px;
-  padding: 3px 5px 3px 12px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  padding: 4px 6px 4px 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .ka-semester-label {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #046B26;
   margin-right: 4px;
@@ -387,9 +416,9 @@
   background: transparent;
   color: #334155;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -847,8 +876,11 @@ function renderTwelveMonths() {
 
   const topLabel = document.getElementById('kaTopLabel');
   const yearBadge = document.getElementById('kaYearBadge');
+  const semSuffix = selectedSemester === 'ganjil'
+    ? ' — SEMESTER GANJIL (SEPT - FEB)'
+    : (selectedSemester === 'genap' ? ' — SEMESTER GENAP (MAR - AGT)' : '');
   if (topLabel) topLabel.textContent = `KALENDER AKADEMIK ${selectedStartYear}/${selectedStartYear + 1}:`;
-  if (yearBadge) yearBadge.textContent = `TAHUN AKADEMIK ${selectedStartYear} - ${selectedStartYear + 1}`;
+  if (yearBadge) yearBadge.textContent = `TAHUN AKADEMIK ${selectedStartYear} - ${selectedStartYear + 1}${semSuffix}`;
 
   monthsSequence.forEach(({ year, month, orderNum }) => {
     const col = document.createElement('div');
