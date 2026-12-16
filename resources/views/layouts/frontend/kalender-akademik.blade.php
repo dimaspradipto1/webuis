@@ -4,20 +4,7 @@
 @section('meta_description', Str::limit(strip_tags($item->subjudul ?? $item->deskripsi), 160))
 
 @section('content')
-@include('layouts.frontend.components.breadcrumb-hero', [
-    'pageKey' => 'kalender-akademik',
-    'heroClass' => 'kalender-hero',
-    'defaultTitle' => 'Kalender <em>Akademik</em>',
-    'defaultSubtitle' => 'Jadwal linimasa registrasi ulang, perkuliahan, UTS, UAS, yudisium, dan wisuda Universitas Ibnu Sina.',
-    'defaultBadge' => 'Agenda Perkuliahan',
-    'defaultItem1' => 'Beranda',
-    'defaultUrl1' => route('homepage'),
-    'parentTitle' => 'Informasi',
-    'parentUrl' => route('homepage.kalender-akademik'),
-    'defaultActive' => 'Kalender Akademik'
-])
-
-<section class="py-5 kalender-page-section">
+<section class="py-4 py-md-5 kalender-page-section">
   <div class="container-xxl" style="max-width: 1340px;">
 
     @if(!$item->is_active)
