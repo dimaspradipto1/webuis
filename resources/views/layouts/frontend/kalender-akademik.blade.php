@@ -44,7 +44,7 @@
           {{-- Kapsul Tab Kiri --}}
           <div class="ka-tab-group" role="tablist">
             <button type="button" class="ka-tab-pill active" id="btnTabGrid" onclick="switchKaMode('grid')">
-              <i class="bi bi-calendar3 me-1"></i> Sarjana &amp; Pascasarjana (12 Bulan)
+              <i class="bi bi-calendar3 me-1"></i> Pascasarjana (S2) &amp; Sarjana (S1)
             </button>
             <button type="button" class="ka-tab-pill" id="btnTabList" onclick="switchKaMode('list')">
               <i class="bi bi-list-ul me-1"></i> Daftar Jadwal Lengkap
@@ -835,6 +835,121 @@
 }
 .ka-archive-list a:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+  .ka-poster-shell {
+    border-radius: 12px;
+  }
+  .ka-kop-header {
+    padding: 18px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .ka-kop-logo {
+    width: 60px;
+    height: 60px;
+    padding: 5px;
+  }
+  .ka-kop-univ-name {
+    font-size: 17px;
+  }
+  .ka-kop-univ-city {
+    font-size: 10.5px;
+  }
+  .ka-kop-right {
+    width: 100%;
+    text-align: left !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 10px;
+  }
+  .ka-kop-title {
+    font-size: 19px;
+  }
+  .ka-kop-sub {
+    font-size: 11px;
+  }
+  .ka-kop-address {
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .ka-subtoolbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .ka-subtoolbar-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ka-tab-group {
+    width: 100%;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 5px;
+  }
+  .ka-tab-pill {
+    width: 100%;
+    text-align: center;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+  .ka-semester-switcher {
+    width: 100%;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+  }
+  .ka-semester-label {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-right: 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 2px;
+  }
+  .ka-semester-btn {
+    width: 100%;
+    text-align: center;
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .ka-subtoolbar-bottom {
+    width: 100%;
+  }
+  .ka-year-badge {
+    width: 100%;
+    text-align: center;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+    padding: 9px 12px;
+    line-height: 1.4;
+  }
+  .ka-grid-body {
+    padding: 14px 12px 22px;
+  }
+  .ka-keterangan-card {
+    padding: 14px 12px;
+  }
+  .ka-pdf-archive-box {
+    padding: 14px 16px;
+  }
+  .ka-floating-download {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: 12px;
+    font-size: 18px;
+  }
 }
 
 @media print {
