@@ -194,6 +194,18 @@
       color: var(--uis-green, #046b26) !important;
     }
 
+    /* Logo UIS Header Frontend dengan Bingkai Putih Membulat */
+    .navbar-brand-custom .brand-logo-img {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px;
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
     /* ═══════════════════════════════════════════════════════════════
        RESPONSIVE OPTIMIZATION FOR 14-INCH LAPTOPS (1200px - 1440px)
        & COMMON 768p VIEWPORTS (1366x768 / 1280x720 / 150% SCALING)
@@ -211,8 +223,11 @@
         margin-right: 6px !important;
       }
       .brand-logo-img {
+        width: 40px !important;
         height: 40px !important;
         max-height: 40px !important;
+        padding: 3px !important;
+        border-radius: 9px !important;
       }
       .brand-title-main {
         font-size: 13px !important;
