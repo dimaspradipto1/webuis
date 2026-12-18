@@ -79,7 +79,7 @@ class AkreditasiController extends Controller
     public function create(): View
     {
         $fakultasOptions = [
-            'Institusi' => 'Institusi / Universitas',
+            'Universitas' => 'Universitas',
             'Program Pascasarjana' => 'Program Pascasarjana',
             'Fakultas Ekonomi dan Bisnis' => 'Fakultas Ekonomi dan Bisnis (FEB)',
             'Fakultas Sains dan Teknologi' => 'Fakultas Sains dan Teknologi (FST)',
@@ -153,7 +153,7 @@ class AkreditasiController extends Controller
     public function edit(Akreditasi $akreditasi): View
     {
         $fakultasOptions = [
-            'Institusi' => 'Institusi / Universitas',
+            'Universitas' => 'Universitas',
             'Program Pascasarjana' => 'Program Pascasarjana',
             'Fakultas Ekonomi dan Bisnis' => 'Fakultas Ekonomi dan Bisnis (FEB)',
             'Fakultas Sains dan Teknologi' => 'Fakultas Sains dan Teknologi (FST)',

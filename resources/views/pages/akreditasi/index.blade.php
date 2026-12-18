@@ -78,7 +78,7 @@
         <div class="card border-0 shadow-sm rounded-4 h-100 p-3" style="border-left: 4px solid #fed802 !important;">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold">Universitas / Institusi</div>
+                    <div class="text-muted small fw-semibold">Universitas</div>
                     <div class="fs-4 fw-bold text-dark mt-1">{{ $univCount }}</div>
                 </div>
                 <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(254, 216, 2, 0.2); width: 44px; height: 44px;">
@@ -128,7 +128,7 @@
             <div class="col-md-3">
                 <select name="tingkat" class="form-select bg-light border-0" onchange="this.form.submit()">
                     <option value="semua" {{ $tingkatFilter === 'semua' || empty($tingkatFilter) ? 'selected' : '' }}>Semua Tingkat (Univ, Fak, Prodi)</option>
-                    <option value="universitas" {{ $tingkatFilter === 'universitas' ? 'selected' : '' }}>Universitas (Institusi)</option>
+                    <option value="universitas" {{ $tingkatFilter === 'universitas' ? 'selected' : '' }}>Universitas</option>
                     <option value="fakultas" {{ $tingkatFilter === 'fakultas' ? 'selected' : '' }}>Fakultas</option>
                     <option value="prodi" {{ $tingkatFilter === 'prodi' ? 'selected' : '' }}>Program Studi</option>
                 </select>

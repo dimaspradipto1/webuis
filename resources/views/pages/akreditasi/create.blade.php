@@ -38,9 +38,9 @@
                     <div class="col-md-6">
                         <label for="tingkat" class="form-label fw-semibold small text-dark">Tingkat Akreditasi <span class="text-danger">*</span></label>
                         <select id="tingkat" name="tingkat" class="form-select @error('tingkat') is-invalid @enderror" required onchange="handleTingkatChange(this.value)">
-                            <option value="prodi" {{ old('tingkat') === 'prodi' ? 'selected' : '' }}>Program Studi</option>
+                            <option value="universitas" {{ old('tingkat') === 'universitas' ? 'selected' : '' }}>Universitas</option>
                             <option value="fakultas" {{ old('tingkat') === 'fakultas' ? 'selected' : '' }}>Fakultas</option>
-                            <option value="universitas" {{ old('tingkat') === 'universitas' ? 'selected' : '' }}>Universitas (Institusi)</option>
+                            <option value="prodi" {{ old('tingkat') === 'prodi' ? 'selected' : '' }}>Program Studi</option>
                         </select>
                     </div>
 
@@ -168,7 +168,7 @@
 function handleTingkatChange(val) {
     const kategoriInput = document.getElementById('kategori_label');
     if (val === 'universitas' && kategoriInput) {
-        kategoriInput.value = 'Institusi';
+        kategoriInput.value = 'Universitas';
     }
 }
 </script>
