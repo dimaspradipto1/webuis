@@ -99,9 +99,9 @@ class AkreditasiController extends Controller
     {
         $validated = $request->validate([
             'tingkat' => 'required|in:universitas,fakultas,prodi',
-            'kategori_label' => 'required|string|max:255',
+            'kategori_label' => 'nullable|string|max:255',
             'nama' => 'required|string|max:255',
-            'jenjang' => 'nullable|string|max:50',
+            'jenjang' => 'nullable|in:S1,S2',
             'lembaga' => 'required|string|max:100',
             'peringkat' => 'required|string|max:50',
             'nomor_sk' => 'nullable|string|max:255',
@@ -116,6 +116,16 @@ class AkreditasiController extends Controller
             'file_sertifikat.mimes' => 'Format file sertifikat harus berupa PDF, JPG, PNG, atau WEBP.',
             'file_sertifikat.max' => 'Ukuran file sertifikat maksimal 20 MB.',
         ]);
+
+        if ($validated['tingkat'] === 'universitas') {
+            $validated['kategori_label'] = 'Universitas';
+            $validated['jenjang'] = null;
+        } elseif ($validated['tingkat'] === 'fakultas') {
+            $validated['kategori_label'] = $validated['kategori_label'] ?: $validated['nama'];
+            $validated['jenjang'] = null;
+        } else {
+            $validated['kategori_label'] = $validated['kategori_label'] ?: 'Fakultas Sains dan Teknologi';
+        }
 
         $validated['is_active'] = $request->has('is_active');
         $validated['urutan'] = (int) ($validated['urutan'] ?? 0);
@@ -173,9 +183,9 @@ class AkreditasiController extends Controller
     {
         $validated = $request->validate([
             'tingkat' => 'required|in:universitas,fakultas,prodi',
-            'kategori_label' => 'required|string|max:255',
+            'kategori_label' => 'nullable|string|max:255',
             'nama' => 'required|string|max:255',
-            'jenjang' => 'nullable|string|max:50',
+            'jenjang' => 'nullable|in:S1,S2',
             'lembaga' => 'required|string|max:100',
             'peringkat' => 'required|string|max:50',
             'nomor_sk' => 'nullable|string|max:255',
@@ -190,6 +200,16 @@ class AkreditasiController extends Controller
             'file_sertifikat.mimes' => 'Format file sertifikat harus berupa PDF, JPG, PNG, atau WEBP.',
             'file_sertifikat.max' => 'Ukuran file sertifikat maksimal 20 MB.',
         ]);
+
+        if ($validated['tingkat'] === 'universitas') {
+            $validated['kategori_label'] = 'Universitas';
+            $validated['jenjang'] = null;
+        } elseif ($validated['tingkat'] === 'fakultas') {
+            $validated['kategori_label'] = $validated['kategori_label'] ?: $validated['nama'];
+            $validated['jenjang'] = null;
+        } else {
+            $validated['kategori_label'] = $validated['kategori_label'] ?: 'Fakultas Sains dan Teknologi';
+        }
 
         $validated['is_active'] = $request->has('is_active');
         $validated['urutan'] = (int) ($validated['urutan'] ?? 0);
