@@ -66,9 +66,6 @@
                         <select id="jenjang" name="jenjang" class="form-select @error('jenjang') is-invalid @enderror">
                             <option value="S1" {{ old('jenjang', $akreditasi->jenjang) === 'S1' ? 'selected' : '' }}>S1 (Sarjana)</option>
                             <option value="S2" {{ old('jenjang', $akreditasi->jenjang) === 'S2' ? 'selected' : '' }}>S2 (Magister)</option>
-                            <option value="D3" {{ old('jenjang', $akreditasi->jenjang) === 'D3' ? 'selected' : '' }}>D3 (Diploma)</option>
-                            <option value="Institusi" {{ old('jenjang', $akreditasi->jenjang) === 'Institusi' ? 'selected' : '' }}>Institusi</option>
-                            <option value="Fakultas" {{ old('jenjang', $akreditasi->jenjang) === 'Fakultas' ? 'selected' : '' }}>Fakultas</option>
                         </select>
                     </div>
                 </div>
@@ -188,17 +185,9 @@
 
 <script>
 function handleTingkatChange(val) {
-    const jenjangSelect = document.getElementById('jenjang');
     const kategoriInput = document.getElementById('kategori_label');
-    if (val === 'universitas') {
-        jenjangSelect.value = 'Institusi';
+    if (val === 'universitas' && kategoriInput) {
         kategoriInput.value = 'Institusi';
-    } else if (val === 'fakultas') {
-        jenjangSelect.value = 'Fakultas';
-    } else if (val === 'prodi') {
-        if (jenjangSelect.value === 'Institusi' || jenjangSelect.value === 'Fakultas') {
-            jenjangSelect.value = 'S1';
-        }
     }
 }
 </script>
