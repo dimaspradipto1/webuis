@@ -238,14 +238,14 @@
                                 @endif
                             </td>
                             <td class="text-end pe-4">
-                                <div class="btn-group gap-1">
-                                    <a href="{{ route('akreditasi.edit', $item->id) }}" class="btn btn-sm btn-outline-primary rounded-2 px-2" title="Edit Akreditasi">
+                                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                    <a href="{{ route('akreditasi.edit', $item->id) }}" class="btn btn-sm btn-outline-success rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" title="Edit Akreditasi">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <form action="{{ route('akreditasi.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data sertifikat akreditasi ini?')" class="d-inline">
+                                    <form action="{{ route('akreditasi.destroy', $item->id) }}" method="POST" class="d-inline m-0 form-delete-akreditasi" data-nama="{{ $item->nama }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 px-2" title="Hapus">
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" onclick="confirmDeleteAkreditasi(this)" title="Hapus">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -270,4 +270,31 @@
         </div>
     @endif
 </div>
+
+<script>
+function confirmDeleteAkreditasi(btn) {
+    const form = btn.closest('form');
+    const nama = form?.getAttribute('data-nama') || 'data sertifikat akreditasi ini';
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Hapus Dokumen Akreditasi?',
+            text: `Data "${nama}" akan dihapus secara permanen.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    } else if (confirm(`Apakah Anda yakin ingin menghapus data "${nama}"?`)) {
+        form.submit();
+    }
+}
+</script>
 @endsection

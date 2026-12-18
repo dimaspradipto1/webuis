@@ -248,10 +248,10 @@
                                         <button type="button" class="btn btn-sm btn-outline-success rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" data-bs-toggle="modal" data-bs-target="#modalEditProgram{{ $prog->id }}" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </button>
-                                        <form action="{{ route('kampus-berdampak.program.destroy', $prog->id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus program ini?');">
+                                        <form action="{{ route('kampus-berdampak.program.destroy', $prog->id) }}" method="POST" class="d-inline m-0" data-nama="{{ $prog->nama_program }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" title="Hapus">
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center justify-content-center p-0" style="width: 32px; height: 32px;" onclick="confirmDeleteProgram(this)" title="Hapus">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -372,4 +372,30 @@
         </div>
     </div>
 </div>
+<script>
+function confirmDeleteProgram(btn) {
+    const form = btn.closest('form');
+    const nama = form?.getAttribute('data-nama') || 'program ini';
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Hapus Program Pilihan?',
+            text: `Program "${nama}" akan dihapus secara permanen.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    } else if (confirm(`Apakah Anda yakin ingin menghapus program "${nama}"?`)) {
+        form.submit();
+    }
+}
+</script>
 @endsection
