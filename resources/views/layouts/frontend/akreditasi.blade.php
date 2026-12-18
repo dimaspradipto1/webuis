@@ -1,398 +1,664 @@
 @extends('layouts.frontend.template')
 
 @section('title', 'Akreditasi — Universitas Ibnu Sina')
-@section('meta_description', 'Informasi resmi status dokumen akreditasi institusi, fakultas, dan seluruh program studi Universitas Ibnu Sina (UIS) oleh BAN-PT dan Lembaga Akreditasi Mandiri (LAM).')
+@section('meta_description', 'Informasi resmi status dokumen akreditasi Universitas, Fakultas, dan Program Studi Universitas Ibnu Sina (UIS) oleh BAN-PT dan Lembaga Akreditasi Mandiri (LAM).')
 
-@section('content')
+@push('styles')
 <style>
-  .btn-doc-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 7px 18px;
+  .akr-section {
+    background: #f8faf9;
+    padding: 44px 0 72px;
+  }
+
+  /* Architectural Summary Strip (Single Unified Bar, Zero Pastel Blobs) */
+  .akr-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .akr-summary-cell {
+    padding: 20px 24px;
+    border-right: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    position: relative;
+  }
+  .akr-summary-cell:last-child {
+    border-right: none;
+  }
+  .akr-summary-cell:hover {
+    background: #f8fafc;
+  }
+  .akr-summary-cell.is-selected::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: #046B26;
+  }
+  .akr-summary-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .akr-summary-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .akr-summary-cell.is-selected .akr-summary-value {
+    color: #046B26;
+  }
+  .akr-summary-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  /* Editorial Section Header */
+  .akr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .akr-head-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(20px, 2.2vw, 25px);
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+  }
+  .akr-head-sub {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+    max-width: 660px;
+  }
+  .akr-head-count {
     font-size: 13px;
     font-weight: 600;
-    color: #046B26;
-    background-color: #ffffff;
-    border: 1.5px solid #046B26;
-    border-radius: 50px;
-    text-decoration: none !important;
-    white-space: nowrap;
-    box-shadow: 0 2px 5px rgba(4, 107, 38, 0.08);
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
   }
 
-  .btn-doc-link .btn-doc-icon {
+  /* Unified Registry Container */
+  .akr-registry {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+
+  /* Integrated Toolbar */
+  .akr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .akr-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .akr-seg-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .akr-seg-btn:hover {
+    color: #0f172a;
+  }
+  .akr-seg-btn.active {
+    background: #ffffff;
+    color: #046B26;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  .akr-seg-count {
+    font-size: 11.5px;
+    opacity: 0.72;
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .akr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .akr-select {
+    height: 36px;
+    padding: 0 32px 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e293b;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    min-width: 165px;
+  }
+  .akr-select:focus {
+    border-color: #046B26;
+    box-shadow: 0 0 0 3px rgba(4, 107, 38, 0.1);
+  }
+  .akr-search {
+    position: relative;
+    min-width: 240px;
+  }
+  .akr-search i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 13.5px;
+    pointer-events: none;
+  }
+  .akr-search input {
+    height: 36px;
+    padding-left: 34px;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .akr-search input:focus {
+    border-color: #046B26;
+    box-shadow: 0 0 0 3px rgba(4, 107, 38, 0.1);
+  }
+
+  /* Editorial Data Table */
+  .akr-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .akr-table thead th {
+    background: #ffffff;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  .akr-table tbody td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    color: #1e293b;
+    font-size: 13.5px;
+  }
+  .akr-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .akr-table tbody tr {
+    transition: background-color 0.12s ease;
+  }
+  .akr-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  .akr-col-no {
+    width: 52px;
+    text-align: center;
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .akr-entity-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+  }
+  .akr-entity-meta {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .akr-meta-sep {
+    color: #cbd5e1;
+  }
+  .akr-lembaga-text {
+    font-weight: 600;
+    font-size: 13px;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .akr-sk-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .akr-sk-valid {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Single Refined Status Tag (No Rainbow Badge Soup) */
+  .akr-rank {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    transition: transform 0.2s ease;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
   }
-
-  .btn-doc-link .btn-doc-arrow {
-    font-size: 11.5px;
-    opacity: 0.75;
-    transition: transform 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+  .akr-rank-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
+  .akr-rank.is-unggul {
+    background: #fefce8;
+    color: #854d0e;
+    border-color: #fde047;
+  }
+  .akr-rank.is-unggul .akr-rank-dot { background: #ca8a04; }
 
-  .btn-doc-link:hover,
-  .btn-doc-link:focus {
+  .akr-rank.is-baik-sekali {
+    background: #f0fdf4;
+    color: #046B26;
+    border-color: #bbf7d0;
+  }
+  .akr-rank.is-baik-sekali .akr-rank-dot { background: #046B26; }
+
+  .akr-rank.is-baik {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+  .akr-rank.is-baik .akr-rank-dot { background: #2563eb; }
+
+  .akr-rank.is-neutral {
+    background: #f8fafc;
+    color: #475569;
+    border-color: #e2e8f0;
+  }
+  .akr-rank.is-neutral .akr-rank-dot { background: #64748b; }
+
+  /* Crisp Document Action Button */
+  .akr-doc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #046B26 !important;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .akr-doc-btn:hover {
+    background: #046B26;
+    border-color: #046B26;
     color: #ffffff !important;
-    background-color: #046B26 !important;
-    border-color: #046B26 !important;
-    box-shadow: 0 5px 15px rgba(4, 107, 38, 0.28) !important;
-    transform: translateY(-2px);
+  }
+  .akr-doc-btn i {
+    font-size: 12px;
+    transition: transform 0.16s ease;
+  }
+  .akr-doc-btn:hover i {
+    transform: translate(1px, -1px);
+  }
+  .akr-doc-none {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
   }
 
-  .btn-doc-link:hover .btn-doc-icon,
-  .btn-doc-link:focus .btn-doc-icon {
-    transform: scale(1.12);
+  /* Registry Footer */
+  .akr-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12.5px;
+    color: #64748b;
   }
 
-  .btn-doc-link:hover .btn-doc-arrow,
-  .btn-doc-link:focus .btn-doc-arrow {
-    opacity: 1;
-    transform: translate(2px, -2px);
-    color: #ffffff !important;
+  @media (max-width: 991.98px) {
+    .akr-summary-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .akr-summary-cell:nth-child(2) {
+      border-right: none;
+    }
+    .akr-summary-cell:nth-child(1),
+    .akr-summary-cell:nth-child(2) {
+      border-bottom: 1px solid #e2e8f0;
+    }
   }
-
-  /* Khusus icon Google & PDF saat dihover agar tetap kontras & bersih (putih) */
-  .btn-doc-link:hover .bi,
-  .btn-doc-link:focus .bi {
-    color: #ffffff !important;
-  }
-
-  .btn-doc-link:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(4, 107, 38, 0.2) !important;
+  @media (max-width: 767.98px) {
+    .akr-section {
+      padding: 28px 0 52px;
+    }
+    .akr-summary-cell {
+      padding: 14px 16px;
+    }
+    .akr-summary-value {
+      font-size: 22px;
+    }
+    .akr-toolbar {
+      padding: 12px 14px;
+    }
+    .akr-segmented {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .akr-seg-btn {
+      text-align: center;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+    .akr-controls {
+      width: 100%;
+    }
+    .akr-select,
+    .akr-search {
+      width: 100%;
+      min-width: 0;
+    }
   }
 </style>
-<!-- ═══════════════════════════════════════════════
-     HERO HEADER
-═══════════════════════════════════════════════ -->
+@endpush
+
+@section('content')
 @include('layouts.frontend.components.breadcrumb-hero', [
     'pageKey' => 'akreditasi',
     'heroClass' => 'akreditasi-hero',
     'defaultTitle' => 'Akreditasi',
-    'defaultSubtitle' => 'Penjaminan mutu pendidikan tinggi dan legalitas dokumen akreditasi resmi institusi, fakultas, serta seluruh program studi Universitas Ibnu Sina.',
+    'defaultSubtitle' => 'Penjaminan mutu pendidikan tinggi dan dokumen akreditasi resmi Universitas, Fakultas, serta Program Studi Universitas Ibnu Sina.',
     'defaultActive' => 'Akreditasi'
 ])
 
-<!-- ═══════════════════════════════════════════════
-     MAIN CONTENT
-═══════════════════════════════════════════════ -->
-<section class="section-bg-sand py-5" style="background-color: #f7faf7;">
+@php
+  $totalCount = $allAkreditasis->count();
+  $univCount = $allAkreditasis->where('tingkat', 'universitas')->count();
+  $fakCount = $fakultasAkreditasis->count();
+  $prodiCount = $prodiAkreditasis->count();
+@endphp
+
+<section class="akr-section">
   <div class="container">
 
-    {{-- STATISTIK SINGKAT --}}
-    <div class="row g-3 mb-5" data-aos="fade-up">
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white" style="border-left: 4px solid #046B26 !important;">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="text-muted small fw-semibold">Total Dokumen</div>
-              <div class="fs-4 fw-bold text-dark mt-1">{{ $allAkreditasis->count() }}</div>
-            </div>
-            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(4, 107, 38, 0.1); width: 44px; height: 44px;">
-              <i class="bi bi-folder-check fs-5" style="color: #046B26;"></i>
-            </div>
-          </div>
-        </div>
+    {{-- Ringkasan Angka (Satu Bar Arsitektural, Dapat Diklik untuk Filter) --}}
+    <div class="akr-summary-bar" data-aos="fade-up">
+      <div class="akr-summary-cell is-selected" data-summary-filter="all" onclick="filterFromSummary('all')">
+        <div class="akr-summary-label">Total Dokumen</div>
+        <div class="akr-summary-value">{{ $totalCount }}</div>
+        <div class="akr-summary-sub">SK Akreditasi Aktif</div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white" style="border-left: 4px solid #fed802 !important;">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="text-muted small fw-semibold">Institusi / Universitas</div>
-              <div class="fs-4 fw-bold text-dark mt-1">{{ $allAkreditasis->where('tingkat', 'universitas')->count() }}</div>
-            </div>
-            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(254, 216, 2, 0.2); width: 44px; height: 44px;">
-              <i class="bi bi-building fs-5 text-warning"></i>
-            </div>
-          </div>
-        </div>
+      <div class="akr-summary-cell" data-summary-filter="universitas" onclick="filterFromSummary('universitas')">
+        <div class="akr-summary-label">Universitas</div>
+        <div class="akr-summary-value">{{ $univCount }}</div>
+        <div class="akr-summary-sub">Akreditasi Perguruan Tinggi</div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white" style="border-left: 4px solid #0d6efd !important;">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="text-muted small fw-semibold">Tingkat Fakultas</div>
-              <div class="fs-4 fw-bold text-dark mt-1">{{ $fakultasAkreditasis->count() }}</div>
-            </div>
-            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(13, 110, 253, 0.1); width: 44px; height: 44px;">
-              <i class="bi bi-mortarboard-fill fs-5 text-primary"></i>
-            </div>
-          </div>
-        </div>
+      <div class="akr-summary-cell" data-summary-filter="fakultas" onclick="filterFromSummary('fakultas')">
+        <div class="akr-summary-label">Fakultas</div>
+        <div class="akr-summary-value">{{ $fakCount }}</div>
+        <div class="akr-summary-sub">Unit Pengelola Program</div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white" style="border-left: 4px solid #198754 !important;">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="text-muted small fw-semibold">Program Studi</div>
-              <div class="fs-4 fw-bold text-dark mt-1">{{ $prodiAkreditasis->count() }}</div>
-            </div>
-            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(25, 135, 84, 0.1); width: 44px; height: 44px;">
-              <i class="bi bi-journal-check fs-5 text-success"></i>
-            </div>
-          </div>
-        </div>
+      <div class="akr-summary-cell" data-summary-filter="prodi" onclick="filterFromSummary('prodi')">
+        <div class="akr-summary-label">Program Studi</div>
+        <div class="akr-summary-value">{{ $prodiCount }}</div>
+        <div class="akr-summary-sub">Jenjang Sarjana (S1) &amp; Magister (S2)</div>
       </div>
     </div>
 
-    {{-- SECTION UTAMA: DATATABLE DOKUMEN AKREDITASI --}}
-    <div id="dataTableAkreditasiSection" class="mb-5" data-aos="fade-up">
-      <div class="text-center mb-4">
-        <span class="badge px-3 py-1.5 rounded-pill fw-bold text-uppercase" style="background: #eef7f0; color: #046B26; font-size: 12px; letter-spacing: 0.5px;">
-          Tabel Informasi Resmi
-        </span>
-        <h3 class="fw-bold text-dark mt-2">Daftar Dokumen Akreditasi Universitas Ibnu Sina</h3>
-        <p class="text-muted small mx-auto" style="max-width: 700px;">
-          Seluruh dokumen akreditasi resmi untuk Institusi, Fakultas, dan Program Studi (S1 & S2) terhimpun secara transparan lengkap dengan tautan arsip Google Drive resmi dan nomor ketetapan SK.
+    {{-- Header Editorial --}}
+    <div class="akr-head" data-aos="fade-up">
+      <div>
+        <h2 class="akr-head-title" id="tableInfoTitle">Daftar Dokumen Akreditasi</h2>
+        <p class="akr-head-sub">
+          Arsip resmi status akreditasi Universitas, Fakultas, dan Program Studi (S1 &amp; S2) yang ditetapkan oleh BAN-PT dan Lembaga Akreditasi Mandiri.
         </p>
       </div>
+      <div class="akr-head-count" id="tableRecordCount">
+        Menampilkan {{ $totalCount }} dokumen
+      </div>
+    </div>
 
-      {{-- Kontrol Filter & Pencarian DataTable --}}
-      <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white p-3 p-md-4">
-        <div class="row g-3 align-items-center justify-content-between">
-          {{-- Tab Tingkat Filter --}}
-          <div class="col-xl-7 col-lg-8">
-            <div class="d-flex flex-wrap gap-2" id="filterTingkatGroup">
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-bold btn-table-filter active text-white" style="background-color: #046B26;" onclick="filterTableTingkat('all', this)">
-                Semua Dokumen ({{ $allAkreditasis->count() }})
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold btn-table-filter bg-light text-dark" onclick="filterTableTingkat('universitas', this)">
-                Universitas ({{ $allAkreditasis->where('tingkat', 'universitas')->count() }})
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold btn-table-filter bg-light text-dark" onclick="filterTableTingkat('fakultas', this)">
-                Fakultas ({{ $fakultasAkreditasis->count() }})
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold btn-table-filter bg-light text-dark" onclick="filterTableTingkat('prodi', this)">
-                Program Studi ({{ $prodiAkreditasis->count() }})
-              </button>
-            </div>
-          </div>
+    {{-- Kontainer Tabel & Filter Terpadu --}}
+    <div class="akr-registry" data-aos="fade-up">
+      <div class="akr-toolbar">
+        <div class="akr-segmented" id="filterTingkatGroup" role="tablist" aria-label="Filter Tingkat Akreditasi">
+          <button type="button" class="akr-seg-btn btn-table-filter active" data-tingkat="all" onclick="filterTableTingkat('all', this)">
+            Semua <span class="akr-seg-count">({{ $totalCount }})</span>
+          </button>
+          <button type="button" class="akr-seg-btn btn-table-filter" data-tingkat="universitas" onclick="filterTableTingkat('universitas', this)">
+            Universitas <span class="akr-seg-count">({{ $univCount }})</span>
+          </button>
+          <button type="button" class="akr-seg-btn btn-table-filter" data-tingkat="fakultas" onclick="filterTableTingkat('fakultas', this)">
+            Fakultas <span class="akr-seg-count">({{ $fakCount }})</span>
+          </button>
+          <button type="button" class="akr-seg-btn btn-table-filter" data-tingkat="prodi" onclick="filterTableTingkat('prodi', this)">
+            Program Studi <span class="akr-seg-count">({{ $prodiCount }})</span>
+          </button>
+        </div>
 
-          {{-- Filter Dropdown Lembaga & Pencarian --}}
-          <div class="col-xl-5 col-lg-4">
-            <div class="row g-2">
-              <div class="col-sm-5">
-                <select id="filterLembagaSelect" class="form-select form-select-sm bg-light border-0 py-2 small fw-semibold" onchange="filterTableLembaga(this.value)">
-                  <option value="all">Semua Lembaga</option>
-                  @foreach($lembagaList as $lembaga)
-                    <option value="{{ $lembaga }}">{{ $lembaga }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <div class="col-sm-7">
-                <div class="input-group input-group-sm">
-                  <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
-                  <input type="text" id="searchTableInput" class="form-control bg-light border-0 py-2 small" placeholder="Cari prodi, SK, lembaga..." onkeyup="searchTable(this.value)">
-                </div>
-              </div>
-            </div>
+        <div class="akr-controls">
+          <select id="filterLembagaSelect" class="form-select akr-select" onchange="filterTableLembaga(this.value)" aria-label="Filter Lembaga Akreditasi">
+            <option value="all">Semua Lembaga</option>
+            @foreach($lembagaList as $lembaga)
+              <option value="{{ $lembaga }}">{{ $lembaga }}</option>
+            @endforeach
+          </select>
+
+          <div class="akr-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="searchTableInput" class="form-control" placeholder="Cari prodi, nomor SK, lembaga..." oninput="searchTable(this.value)">
           </div>
         </div>
       </div>
 
-      {{-- TABEL DATATABLE AKREDITASI --}}
-      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-        <div class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="fw-bold text-dark d-flex align-items-center gap-2">
-            <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
-            <span id="tableInfoTitle">Semua Dokumen Akreditasi UIS</span>
-          </div>
-          <span class="badge bg-light text-muted px-3 py-1.5 rounded-pill fw-semibold" id="tableRecordCount">
-            Menampilkan {{ $allAkreditasis->count() }} Dokumen
-          </span>
-        </div>
+      <div class="table-responsive">
+        <table class="akr-table" id="mainAkreditasiTable">
+          <thead>
+            <tr>
+              <th class="akr-col-no">No</th>
+              <th style="min-width: 240px;">Entitas / Program Studi</th>
+              <th style="min-width: 175px;">Fakultas / Unit</th>
+              <th style="min-width: 115px;">Lembaga</th>
+              <th style="min-width: 120px;">Peringkat</th>
+              <th style="min-width: 225px;">Nomor SK &amp; Masa Berlaku</th>
+              <th class="text-end pe-4" style="min-width: 155px;">Dokumen</th>
+            </tr>
+          </thead>
+          <tbody id="akreditasiTableBody">
+            @forelse($allAkreditasis as $index => $item)
+              @php
+                $isS2 = $item->jenjang === 'S2' || str_contains($item->nama, 'S2') || str_contains($item->nama, 'Magister');
+                $tingkatLabel = match($item->tingkat) {
+                  'universitas' => 'Universitas',
+                  'fakultas'    => 'Fakultas',
+                  default       => ($isS2 ? 'Magister (S2)' : 'Sarjana (S1)')
+                };
+                $unitLabel = ($item->kategori_label === 'Institusi' || $item->kategori_label === 'Institusi / Universitas')
+                  ? 'Universitas'
+                  : ($item->kategori_label ?: 'Universitas');
 
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0" id="mainAkreditasiTable">
-            <thead class="table-light text-muted small text-uppercase" style="font-size: 11.5px; letter-spacing: 0.5px;">
-              <tr>
-                <th class="ps-4 text-center" style="width: 55px;">No</th>
-                <th style="min-width: 250px;">Nama Dokumen / Entitas</th>
-                <th style="min-width: 170px;">Fakultas / Unit</th>
-                <th style="min-width: 130px;">Lembaga</th>
-                <th style="min-width: 120px;">Peringkat</th>
-                <th style="min-width: 220px;">Nomor SK & Masa Berlaku</th>
-                <th class="text-center pe-4" style="min-width: 180px; white-space: nowrap;">Dokumen</th>
-              </tr>
-            </thead>
-            <tbody id="akreditasiTableBody">
-              @forelse($allAkreditasis as $index => $item)
-                @php
-                  $isUniv = $item->tingkat === 'universitas';
-                  $isFak = $item->tingkat === 'fakultas';
-                  $isProdi = $item->tingkat === 'prodi';
-                  $isS2 = $item->jenjang === 'S2' || str_contains($item->nama, 'S2') || str_contains($item->nama, 'Magister');
+                $rankLower = strtolower(trim((string) $item->peringkat));
+                $rankClass = match(true) {
+                  str_contains($rankLower, 'unggul') || $rankLower === 'a' => 'is-unggul',
+                  str_contains($rankLower, 'baik sekali') || $rankLower === 'b' => 'is-baik-sekali',
+                  str_contains($rankLower, 'baik') || $rankLower === 'c' => 'is-baik',
+                  default => 'is-neutral',
+                };
+              @endphp
+              <tr class="akreditasi-row-item"
+                  data-tingkat="{{ $item->tingkat }}"
+                  data-lembaga="{{ $item->lembaga }}"
+                  data-search="{{ strtolower($item->nama . ' ' . $unitLabel . ' ' . $item->lembaga . ' ' . $item->peringkat . ' ' . $item->nomor_sk . ' ' . $item->jenjang . ' ' . $tingkatLabel) }}">
 
-                  $badgeTingkatClass = match($item->tingkat) {
-                    'universitas' => 'bg-warning text-dark',
-                    'fakultas' => 'bg-primary-subtle text-primary border border-primary-subtle',
-                    default => ($isS2 ? 'bg-purple-subtle text-white' : 'bg-success-subtle text-success border border-success-subtle')
-                  };
-                  $badgeTingkatLabel = match($item->tingkat) {
-                    'universitas' => 'Institusi / Universitas',
-                    'fakultas' => 'Fakultas',
-                    default => ($isS2 ? 'Magister (S2)' : 'Sarjana (S1)')
-                  };
-                @endphp
-                <tr class="akreditasi-row-item" 
-                    data-tingkat="{{ $item->tingkat }}" 
-                    data-lembaga="{{ $item->lembaga }}" 
-                    data-search="{{ strtolower($item->nama . ' ' . $item->kategori_label . ' ' . $item->lembaga . ' ' . $item->peringkat . ' ' . $item->nomor_sk . ' ' . $item->jenjang) }}">
-                  
-                  {{-- No Urut --}}
-                  <td class="ps-4 text-center text-muted fw-bold row-index-number">
-                    {{ $index + 1 }}
-                  </td>
+                <td class="akr-col-no row-index-number">
+                  {{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}
+                </td>
 
-                  {{-- Nama Dokumen / Entitas --}}
-                  <td>
-                    <div class="d-flex align-items-start gap-2">
-                      <div class="rounded-circle p-1.5 mt-0.5 d-flex align-items-center justify-content-center flex-shrink-0" style="background: rgba(4, 107, 38, 0.1); width: 32px; height: 32px;">
-                        <i class="bi {{ $isUniv ? 'bi-shield-check' : ($isFak ? 'bi-building' : 'bi-mortarboard') }} fs-6" style="color: #046B26;"></i>
-                      </div>
-                      <div>
-                        <div class="fw-bold text-dark" style="font-size: 14.5px;">
-                          {{ $item->nama }}
-                        </div>
-                        <div class="mt-1 d-flex flex-wrap gap-1">
-                          <span class="badge {{ $badgeTingkatClass }} rounded-pill px-2 py-0.5 small fw-semibold" @if($isS2) style="background-color: #5925dc !important;" @endif>
-                            {{ $badgeTingkatLabel }}
-                          </span>
-                          @if($item->tahun_sk)
-                            <span class="badge bg-light text-muted border rounded-pill px-2 py-0.5 small">
-                              SK {{ $item->tahun_sk }}
-                            </span>
-                          @endif
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  {{-- Fakultas / Kategori --}}
-                  <td>
-                    <div class="text-dark fw-semibold small">
-                      {{ $item->kategori_label }}
-                    </div>
-                  </td>
-
-                  {{-- Lembaga Akreditasi --}}
-                  <td>
-                    <span class="badge bg-dark-subtle text-dark border rounded-pill px-2.5 py-1 fw-bold small">
-                      {{ $item->lembaga }}
-                    </span>
-                  </td>
-
-                  {{-- Peringkat --}}
-                  <td>
-                    <span class="badge {{ $item->badge_class }} rounded-pill px-3 py-1 fw-bold small">
-                      {{ $item->peringkat }}
-                    </span>
-                  </td>
-
-                  {{-- Nomor SK & Masa Berlaku --}}
-                  <td>
-                    <div class="small fw-semibold text-dark text-truncate" style="max-width: 240px;" title="{{ $item->nomor_sk }}">
-                      {{ $item->nomor_sk ?: '-' }}
-                    </div>
-                    <div class="small text-muted mt-0.5">
-                      <i class="bi bi-clock me-1 text-success"></i>
-                      {{ $item->masa_berlaku ?: ($item->tahun_sk ? 'Tahun ' . $item->tahun_sk : 'Masih Berlaku') }}
-                    </div>
-                  </td>
-
-                  {{-- Link Google Drive / Aksi Dokumen --}}
-                  <td class="text-center pe-4" style="white-space: nowrap; width: 1%;">
-                    @if($item->link_gdrive)
-                      <a href="{{ $item->link_gdrive }}" target="_blank" class="btn-doc-link" title="Buka Dokumen Akreditasi di Google Drive">
-                        <span class="btn-doc-icon"><i class="bi bi-google text-primary fs-6"></i></span>
-                        <span>Lihat Dokumen</span>
-                        <i class="bi bi-box-arrow-up-right btn-doc-arrow"></i>
-                      </a>
-                    @elseif($item->file_sertifikat)
-                      <a href="{{ $item->file_url }}" target="_blank" class="btn-doc-link" title="Unduh Berkas Akreditasi Resmi">
-                        <span class="btn-doc-icon"><i class="bi bi-file-earmark-pdf-fill text-danger fs-6"></i></span>
-                        <span>Lihat Dokumen</span>
-                        <i class="bi bi-box-arrow-up-right btn-doc-arrow"></i>
-                      </a>
-                    @else
-                      <span class="badge bg-light text-muted border rounded-pill px-3 py-1.5 small fw-semibold">
-                        <i class="bi bi-shield-check text-success me-1"></i> Terakreditasi
-                      </span>
+                <td>
+                  <div class="akr-entity-name">{{ $item->nama }}</div>
+                  <div class="akr-entity-meta">
+                    <span>{{ $tingkatLabel }}</span>
+                    @if($item->tahun_sk)
+                      <span class="akr-meta-sep">&middot;</span>
+                      <span>SK {{ $item->tahun_sk }}</span>
                     @endif
-                  </td>
+                  </div>
+                </td>
 
-                </tr>
-              @empty
-                <tr>
-                  <td colspan="7" class="text-center py-5 text-muted">
-                    <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary"></i>
-                    Belum ada data dokumen akreditasi yang tersimpan.
-                  </td>
-                </tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
+                <td>
+                  <span class="text-slate-700" style="color: #334155; font-weight: 500;">{{ $unitLabel }}</span>
+                </td>
 
-        {{-- State Kosong Pencarian --}}
-        <div id="noAkreditasiMatch" class="d-none text-center py-5 bg-white">
-          <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
-          <h6 class="fw-bold text-dark">Dokumen Akreditasi Tidak Ditemukan</h6>
-          <p class="text-muted small mb-0">Coba gunakan kata kunci prodi, nomor SK, atau pilih filter lembaga yang berbeda.</p>
-        </div>
+                <td>
+                  <span class="akr-lembaga-text">{{ $item->lembaga }}</span>
+                </td>
 
-        {{-- Footer Tabel --}}
-        <div class="card-footer bg-light py-3 px-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="small text-muted">
-            <i class="bi bi-info-circle me-1 text-success"></i>
-            Dokumen akreditasi diperbarui secara berkala sesuai ketetapan BAN-PT dan Lembaga Akreditasi Mandiri terkait.
-          </div>
-          <div class="small fw-semibold text-muted">
-            Universitas Ibnu Sina (UIS) Batam
-          </div>
-        </div>
+                <td>
+                  <span class="akr-rank {{ $rankClass }}">
+                    <span class="akr-rank-dot"></span>
+                    <span>{{ $item->peringkat }}</span>
+                  </span>
+                </td>
+
+                <td>
+                  <div class="akr-sk-num" title="{{ $item->nomor_sk }}">{{ $item->nomor_sk ?: '-' }}</div>
+                  <div class="akr-sk-valid">
+                    {{ $item->masa_berlaku ?: ($item->tahun_sk ? 'Tahun ' . $item->tahun_sk : 'Masih Berlaku') }}
+                  </div>
+                </td>
+
+                <td class="text-end pe-4" style="white-space: nowrap;">
+                  @if($item->link_gdrive)
+                    <a href="{{ $item->link_gdrive }}" target="_blank" rel="noopener noreferrer" class="akr-doc-btn" title="Buka dokumen akreditasi di Google Drive">
+                      <span>Lihat Dokumen</span>
+                      <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                  @elseif($item->file_sertifikat)
+                    <a href="{{ $item->file_url }}" target="_blank" rel="noopener noreferrer" class="akr-doc-btn" title="Unduh berkas sertifikat akreditasi">
+                      <span>Lihat Dokumen</span>
+                      <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                  @else
+                    <span class="akr-doc-none">Terakreditasi</span>
+                  @endif
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="7" class="text-center py-5 text-muted">
+                  Belum ada data dokumen akreditasi yang tersimpan.
+                </td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+
+      <div id="noAkreditasiMatch" class="d-none text-center py-5 bg-white">
+        <div class="fw-bold text-dark mb-1">Dokumen tidak ditemukan</div>
+        <div class="text-muted small">Ubah kata kunci pencarian atau pilih filter tingkat dan lembaga yang berbeda.</div>
+      </div>
+
+      <div class="akr-foot">
+        <div>Dokumen akreditasi diperbarui berkala sesuai ketetapan BAN-PT dan Lembaga Akreditasi Mandiri terkait.</div>
+        <div class="fw-semibold" style="color: #334155;">Universitas Ibnu Sina (UIS) Batam</div>
       </div>
     </div>
 
   </div>
 </section>
 
-{{-- JAVASCRIPT DATATABLE FILTER & SEARCH AKREDITASI --}}
 <script>
 let currentTingkatFilter = 'all';
 let currentLembagaFilter = 'all';
 
+function filterFromSummary(tingkat) {
+  const btn = document.querySelector(`.btn-table-filter[data-tingkat="${tingkat}"]`);
+  filterTableTingkat(tingkat, btn);
+}
+
 function filterTableTingkat(tingkat, btn) {
   currentTingkatFilter = tingkat;
 
-  // Toggle button styling
-  const buttons = document.querySelectorAll('.btn-table-filter');
-  buttons.forEach(b => {
-    b.classList.remove('active', 'text-white');
-    b.classList.add('bg-light', 'text-dark');
-    b.style.backgroundColor = '';
-  });
-  btn.classList.add('active', 'text-white');
-  btn.classList.remove('bg-light', 'text-dark');
-  btn.style.backgroundColor = '#046B26';
+  document.querySelectorAll('.btn-table-filter').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
 
-  // Update table title header
+  document.querySelectorAll('.akr-summary-cell').forEach(cell => {
+    cell.classList.toggle('is-selected', cell.getAttribute('data-summary-filter') === tingkat);
+  });
+
   const titleMap = {
-    'all': 'Semua Dokumen Akreditasi UIS',
-    'universitas': 'Dokumen Akreditasi Universitas (Institusi)',
+    'all': 'Daftar Dokumen Akreditasi',
+    'universitas': 'Dokumen Akreditasi Universitas',
     'fakultas': 'Dokumen Akreditasi Tingkat Fakultas',
     'prodi': 'Dokumen Akreditasi Program Studi (S1 & S2)'
   };
   const titleEl = document.getElementById('tableInfoTitle');
   if (titleEl) {
-    titleEl.textContent = titleMap[tingkat] || 'Dokumen Akreditasi UIS';
+    titleEl.textContent = titleMap[tingkat] || 'Daftar Dokumen Akreditasi';
   }
 
   applyTableFilters();
@@ -403,31 +669,30 @@ function filterTableLembaga(lembaga) {
   applyTableFilters();
 }
 
-function searchTable(keyword) {
+function searchTable() {
   applyTableFilters();
 }
 
 function applyTableFilters() {
-  const keyword = document.getElementById('searchTableInput').value.toLowerCase().trim();
+  const keyword = (document.getElementById('searchTableInput')?.value || '').toLowerCase().trim();
   const rows = document.querySelectorAll('.akreditasi-row-item');
   let visibleCount = 0;
 
   rows.forEach(row => {
     const rowTingkat = row.getAttribute('data-tingkat');
     const rowLembaga = row.getAttribute('data-lembaga');
-    const rowSearch = row.getAttribute('data-search');
+    const rowSearch = row.getAttribute('data-search') || '';
 
     const matchTingkat = (currentTingkatFilter === 'all') || (rowTingkat === currentTingkatFilter);
     const matchLembaga = (currentLembagaFilter === 'all') || (rowLembaga === currentLembagaFilter);
-    const matchSearch = (keyword === '') || (rowSearch.includes(keyword));
+    const matchSearch = (keyword === '') || rowSearch.includes(keyword);
 
     if (matchTingkat && matchLembaga && matchSearch) {
       row.classList.remove('d-none');
       visibleCount++;
-      // Update nomor urut baris yang tampil
       const indexEl = row.querySelector('.row-index-number');
       if (indexEl) {
-        indexEl.textContent = visibleCount;
+        indexEl.textContent = String(visibleCount).padStart(2, '0');
       }
     } else {
       row.classList.add('d-none');
@@ -436,15 +701,13 @@ function applyTableFilters() {
 
   const noMatchBox = document.getElementById('noAkreditasiMatch');
   const countBadge = document.getElementById('tableRecordCount');
-  
+
   if (countBadge) {
-    countBadge.textContent = 'Menampilkan ' + visibleCount + ' Dokumen';
+    countBadge.textContent = 'Menampilkan ' + visibleCount + ' dokumen';
   }
 
-  if (visibleCount === 0) {
-    if (noMatchBox) noMatchBox.classList.remove('d-none');
-  } else {
-    if (noMatchBox) noMatchBox.classList.add('d-none');
+  if (noMatchBox) {
+    noMatchBox.classList.toggle('d-none', visibleCount > 0);
   }
 }
 </script>
